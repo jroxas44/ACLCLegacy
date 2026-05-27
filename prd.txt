@@ -1,0 +1,204 @@
+PRD: Last Walk: ACLC Legacy
+1. Product Overview
+
+Game Title: Last Walk: ACLC Legacy
+Platform: HTML5
+Genre: 2D top-down narrative exploration
+Target Player: Juniors and classmates from ACLC College of Bukidnon
+Game Length: 5–10 minutes
+
+Core Concept:
+The player takes one final walk through a symbolic ACLC College of Bukidnon campus before graduation. Around the map are six memory points representing Ruvie, Tresha, Glaizo, Clifford, Den, and Eron. The player collects all memories to unlock the graduation ending and credits.
+
+2. Main Goal
+
+Create a short, complete, emotional, and easy-to-play graduation legacy game that can be finished quickly in Godot using mostly code-generated shapes, simple UI, and one playable map.
+
+3. Player Experience
+
+The player should feel:
+
+nostalgic
+calm
+amused by relatable student memories
+rewarded after completing the memory collection
+connected to the graduating team’s legacy message
+
+The game should not feel difficult or stressful.
+
+4. Core Gameplay Loop
+Player starts near the entrance of ACLC.
+Player explores the single map.
+Player walks near memory orbs/NPCs.
+A message appears from that team member.
+The memory is marked as collected.
+After collecting all six memories, the graduation area unlocks.
+Player walks to the graduation stage.
+Credits and legacy message appear.
+5. Map Design
+Single Map: “ACLC Memory Campus”
+
+The map is a simplified symbolic layout, not an exact recreation.
+
+Areas
+
+Entrance Area
+Starting point. Displays intro text:
+“Welcome to ACLC College of Bukidnon. One last walk before graduation.”
+
+Hallway
+Main path connecting all areas.
+
+Classroom Corner
+Memory about studying, reporting, exams, or classmates.
+
+Computer Lab Corner
+Memory about coding, debugging, projects, or late-night work.
+
+Canteen / Rest Area
+Memory about friendship, breaks, snacks, or funny moments.
+
+Graduation Stage
+Locked until all six memories are collected.
+
+6. Characters / Memory Points
+
+Each team member is represented by a colored orb or simple NPC.
+
+Character	Suggested Location	Memory Theme
+Ruvie	Classroom	Deadlines and perseverance
+Tresha	Canteen	Friendship and teamwork
+Glaizo	Computer Lab	Coding and debugging
+Clifford	Hallway	Growth and school life
+Den	Rest Area	Humor and survival advice
+Eron	Near Stage	Legacy and moving forward
+7. Required Features
+Player Movement
+
+The player can move in four directions using arrow keys or WASD.
+
+Collision Boundaries
+
+The player cannot leave the playable map.
+
+Memory Interaction
+
+When the player touches or approaches a memory orb:
+
+the message appears
+the orb changes color or disappears
+the counter increases
+Memory Counter
+
+Example UI:
+Memories: 3 / 6
+
+Graduation Unlock
+
+The graduation stage is locked until all memories are collected.
+
+Before completion:
+“Collect all memories before graduation.”
+
+After completion:
+“The graduation stage is now open.”
+
+Ending Screen
+
+Shows:
+
+game title
+school name
+team member names
+legacy message for juniors
+8. Optional Features
+
+Only add these if there is extra time:
+
+background music
+walking sound effect
+fade transition
+simple animated memory orbs
+screenshot-friendly credits screen
+short ending dialogue
+hidden bonus message
+9. UI Requirements
+Start Message
+
+“One last walk through ACLC College of Bukidnon.”
+
+Dialogue Box
+
+Appears at the bottom of the screen when a memory is collected.
+
+Counter
+
+Top-left screen.
+
+Objective Text
+
+Top-center or bottom-center.
+
+Credits Screen
+
+Must clearly show:
+
+Created by:
+Ruvie
+Tresha
+Glaizo
+Clifford
+Den
+Eron
+
+Legacy Message:
+“The classrooms will stay the same, but every batch leaves a different story. To the juniors: keep learning, keep laughing, and make your own legacy.”
+
+10. Win Condition
+
+The player wins after:
+
+collecting all six memories
+entering the graduation stage
+viewing the credits screen
+
+There is no lose condition.
+
+11. Scope Control
+
+To keep it fast, avoid:
+
+enemies
+combat
+inventory
+multiple maps
+complex animations
+online features
+exact school map recreation
+
+Use simple shapes first. Polish later.
+
+12. Development Priority
+Must Have
+one map
+player movement
+six memory points
+dialogue messages
+memory counter
+credits screen
+Should Have
+map labels
+different colors per memory
+graduation unlock message
+Nice to Have
+music
+fade effect
+simple animations
+playthrough video
+13. Suggested Final Theme
+
+Message of the game:
+Graduation is not just the end of school life. It is the memory, friendship, struggle, and advice left behind for the next students.
+
+Final line:
+“Your walk ends here, but your legacy stays.”
