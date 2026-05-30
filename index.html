@@ -2,579 +2,325 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Last Walk: ACLC Legacy</title>
+<title>Last Walk: ACLC Legacy — Road to Graduation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-deep: #0b0d12;
-    --bg-soft: #141823;
+    --bg-deep: #070912;
+    --bg-soft: #0e1320;
     --gold: #ffd86b;
     --gold-warm: #f4b942;
-    --ink: #e6e6e6;
+    --ink: #e9ecf3;
     --muted: #8b91a3;
-    --panel: rgba(15, 18, 28, 0.92);
-    --panel-edge: rgba(255, 216, 107, 0.25);
+    --panel: rgba(13, 17, 28, 0.92);
+    --panel-edge: rgba(255, 216, 107, 0.22);
+    --core: #ff7a6b;
+    --general: #6bb8ff;
+    --elective: #c79bff;
+    --danger: #ff5470;
   }
-
   * { box-sizing: border-box; }
-
   html, body {
-    margin: 0;
-    padding: 0;
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
     background:
-      radial-gradient(circle at 20% 10%, rgba(255, 216, 107, 0.08), transparent 50%),
-      radial-gradient(circle at 80% 90%, rgba(255, 154, 162, 0.06), transparent 50%),
+      radial-gradient(circle at 20% 0%, rgba(107,184,255,0.08), transparent 55%),
+      radial-gradient(circle at 80% 100%, rgba(255,122,107,0.07), transparent 55%),
       var(--bg-deep);
     color: var(--ink);
     font-family: 'Inter', system-ui, sans-serif;
-    height: 100%;
-    overflow: hidden;
   }
-
-  #stage {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
+  #stage { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
   #game-frame {
-    position: relative;
-    width: 960px;
-    height: 640px;
-    max-width: 100vw;
-    max-height: 100vh;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow:
-      0 30px 80px rgba(0, 0, 0, 0.6),
-      0 0 0 1px rgba(255, 216, 107, 0.15),
-      inset 0 0 60px rgba(0, 0, 0, 0.4);
+    position: relative; width: 960px; height: 640px; max-width: 100vw; max-height: 100vh;
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,216,107,.15), inset 0 0 60px rgba(0,0,0,.4);
   }
-
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    image-rendering: pixelated;
-    background: var(--bg-soft);
-  }
-
-  /* ---------------- Overlay base ---------------- */
-  .overlay {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
+  canvas { display: block; width: 100%; height: 100%; background: var(--bg-soft); }
 
   .screen {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px;
-    background: rgba(11, 13, 18, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    pointer-events: auto;
-    z-index: 10;
-    transition: opacity 0.5s ease;
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px; text-align: center;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(107,184,255,0.10), transparent 55%),
+      radial-gradient(circle at 80% 100%, rgba(255,122,107,0.09), transparent 55%),
+      rgba(7,9,18,.92);
+    backdrop-filter: blur(11px); -webkit-backdrop-filter: blur(11px);
+    z-index: 10; transition: opacity .45s ease;
   }
-  .screen.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
 
-  /* ---------------- Title screen ---------------- */
-  #title-screen .badge {
-    text-transform: uppercase;
-    letter-spacing: 6px;
-    font-size: 11px;
-    color: var(--gold);
-    opacity: 0.8;
-    margin-bottom: 16px;
-  }
-  #title-screen h1 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 84px;
-    font-weight: 600;
-    margin: 0;
-    color: var(--gold);
-    text-shadow: 0 4px 30px rgba(255, 216, 107, 0.3);
-    letter-spacing: 1px;
-  }
-  #title-screen h2 {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 36px;
-    font-weight: 400;
-    margin: 0 0 24px;
-    color: var(--ink);
-    opacity: 0.85;
-  }
-  #title-screen .tag {
-    color: var(--muted);
-    max-width: 460px;
-    text-align: center;
-    line-height: 1.6;
-    margin-bottom: 36px;
-    font-size: 15px;
-  }
+  .badge { text-transform: uppercase; letter-spacing: 6px; font-size: 11px; color: var(--gold); opacity: .8; margin-bottom: 14px; }
+  h1.title { font-family: 'Cormorant Garamond', serif; font-size: 78px; font-weight: 600; margin: 0; color: var(--gold); text-shadow: 0 4px 30px rgba(255,216,107,.3); }
+  h2.sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 30px; font-weight: 400; margin: 0 0 22px; opacity: .85; }
+  .tag { color: var(--muted); max-width: 520px; line-height: 1.6; margin-bottom: 30px; font-size: 15px; }
+
   .btn {
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-warm) 100%);
-    color: #1a1408;
-    border: none;
-    padding: 14px 36px;
-    font-family: 'Inter', sans-serif;
-    font-weight: 600;
-    font-size: 15px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 8px 24px rgba(255, 216, 107, 0.25);
+    background: linear-gradient(135deg, var(--gold), var(--gold-warm)); color: #1a1408; border: none;
+    padding: 14px 38px; font-family: 'Inter'; font-weight: 700; font-size: 14px; letter-spacing: 1px;
+    text-transform: uppercase; border-radius: 999px; cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease; box-shadow: 0 8px 24px rgba(255,216,107,.25);
   }
-  .btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(255, 216, 107, 0.35);
-  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(255,216,107,.35); }
   .btn:active { transform: translateY(0); }
-
-  #title-screen .controls {
-    margin-top: 28px;
-    display: flex;
-    gap: 24px;
-    color: var(--muted);
-    font-size: 13px;
+  .btn-ghost {
+    background: transparent; color: var(--gold); border: 1px solid var(--panel-edge); box-shadow: none;
   }
+  .btn-ghost:hover { background: rgba(255,216,107,.08); box-shadow: none; }
+  .btn-sm { padding: 9px 18px; font-size: 12px; }
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+  .controls { margin-top: 26px; display: flex; gap: 22px; color: var(--muted); font-size: 13px; flex-wrap: wrap; justify-content: center; }
   .key {
-    display: inline-block;
-    padding: 3px 9px;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 5px;
-    font-family: 'Inter', monospace;
-    font-size: 11px;
-    color: var(--ink);
-    margin: 0 2px;
+    display: inline-block; padding: 3px 9px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 5px; font-size: 11px; color: var(--ink); margin: 0 2px;
+  }
+  .legend { display:flex; gap:18px; margin-top:22px; font-size:12px; color:var(--muted); flex-wrap:wrap; justify-content:center; }
+  .legend span { display:flex; align-items:center; gap:7px; }
+  .swatch { width:12px; height:12px; border-radius:3px; }
+
+  /* HUD */
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .hud-panel {
+    position: absolute; background: var(--panel); border: 1px solid var(--panel-edge);
+    border-radius: 12px; padding: 10px 16px; box-shadow: 0 6px 20px rgba(0,0,0,.4);
+  }
+  #hud-left { top: 16px; left: 16px; }
+  #hud-left .label { font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+  #hud-left .sem { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--gold); line-height: 1.1; font-weight: 600; }
+  #hud-left .left { font-size: 12px; color: var(--ink); margin-top: 3px; }
+
+  #hud-center { top: 16px; left: 50%; transform: translateX(-50%); width: 280px; text-align: center; }
+  #hud-center .label { font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 6px; }
+  #motivation-track { height: 12px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; }
+  #motivation-bar { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #5aff9a, #ffd86b); transition: width .15s linear, background .3s ease; }
+
+  #hud-right { top: 16px; right: 16px; text-align: right; }
+  #hud-right .label { font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); }
+  #hud-right .prog { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--gold); font-weight: 600; }
+
+  /* Transition / instructor card */
+  #transition-screen .card {
+    background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 18px;
+    padding: 36px 44px; max-width: 540px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  #transition-screen .done { font-family: 'Cormorant Garamond', serif; font-size: 42px; color: var(--gold); margin: 0 0 6px; }
+  #transition-screen .semname { color: var(--muted); font-style: italic; margin-bottom: 26px; }
+  #transition-screen .next-hint { margin-top: 24px; color: var(--muted); font-size: 13px; }
+
+  /* Retry */
+  #retry-screen .big { font-family: 'Cormorant Garamond', serif; font-size: 48px; color: var(--danger); margin: 0 0 10px; }
+  #retry-screen .msg { color: var(--ink); max-width: 440px; line-height: 1.6; margin-bottom: 28px; }
+
+  /* Ending + credits */
+  #ending-screen h2 { font-family: 'Cormorant Garamond', serif; font-size: 56px; color: var(--gold); margin: 0 0 16px; }
+  #ending-screen .quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 24px; max-width: 580px; line-height: 1.5; opacity: .9; }
+
+  #credits-screen { overflow-y: auto; justify-content: flex-start; padding: 60px 40px; }
+  #credits-screen .inner { max-width: 1100px; width: 100%; margin: auto; }
+  #credits-screen h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px, 6vw, 64px); margin: 0 0 4px; color: var(--gold); }
+  #credits-screen .school { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--muted); margin-bottom: 30px; font-size: clamp(15px, 2vw, 19px); }
+  .clabel { text-transform: uppercase; letter-spacing: 4px; font-size: 11px; color: var(--muted); margin: 34px 0 16px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; text-align: left;
+  }
+  .gcard {
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 16px 18px;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .gcard:hover { transform: translateY(-3px); border-color: var(--panel-edge); }
+  .gcard .gn { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--ink); }
+  .team-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .team-chip { background: rgba(255,216,107,.1); border: 1px solid var(--panel-edge); border-radius: 999px; padding: 8px 22px; font-family: 'Cormorant Garamond', serif; font-size: 21px; }
+  .legacy {
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(17px, 2.2vw, 22px); opacity: .9; line-height: 1.7;
+    border-left: 3px solid var(--gold); padding-left: 24px; text-align: left; margin: 28px auto; max-width: 680px;
   }
 
-  /* ---------------- HUD ---------------- */
-  #hud {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 5;
+  /* ===== Settings / CRUD ===== */
+  #settings-screen { justify-content: flex-start; padding: 0; }
+  .settings-wrap {
+    width: 100%; max-width: 1100px; margin: 0 auto; height: 100vh; display: flex; flex-direction: column;
+    padding: 28px 32px 0;
   }
+  .settings-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;
+    padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .settings-title { font-family: 'Cormorant Garamond', serif; font-size: 40px; color: var(--gold); margin: 0; }
+  .settings-sub { color: var(--muted); font-size: 13px; max-width: 560px; text-align: left; margin-top: 4px; line-height: 1.5; }
+  .settings-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .settings-legend {
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 14px 0; color: var(--muted); font-size: 12px;
+  }
+  .settings-legend span { display: flex; align-items: center; gap: 7px; }
+  .settings-hint { font-style: italic; opacity: .8; }
+  #semester-list { flex: 1; overflow-y: auto; padding-bottom: 40px; text-align: left; }
 
-  #counter {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    background: var(--panel);
-    border: 1px solid var(--panel-edge);
-    border-radius: 12px;
-    padding: 12px 18px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  .sem-block {
+    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 14px;
+    margin-bottom: 16px; overflow: hidden;
   }
-  #counter .icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--gold) 30%, transparent 70%);
-    box-shadow: 0 0 10px var(--gold);
+  .sem-bar {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(255,255,255,.03);
+    border-bottom: 1px solid rgba(255,255,255,.06);
   }
-  #counter .label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--muted);
-    line-height: 1;
-    margin-bottom: 4px;
+  .sem-name-input {
+    flex: 1; background: transparent; border: 1px solid transparent; color: var(--gold);
+    font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
   }
-  #counter .value {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    color: var(--gold);
-    line-height: 1;
-    font-weight: 600;
+  .sem-name-input:hover { border-color: rgba(255,255,255,.12); }
+  .sem-name-input:focus { outline: none; border-color: var(--panel-edge); background: rgba(0,0,0,.25); }
+  .sem-count { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .icon-btn {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: var(--ink);
+    width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 1;
+    display: flex; align-items: center; justify-content: center; transition: background .15s ease, color .15s ease;
   }
-  #counter .value .total { color: var(--muted); font-size: 16px; }
+  .icon-btn:hover { background: rgba(255,255,255,.12); }
+  .icon-btn.danger:hover { background: rgba(255,84,112,.2); color: var(--danger); border-color: var(--danger); }
 
-  #objective {
-    position: absolute;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--panel);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
-    padding: 10px 22px;
-    font-style: italic;
-    font-size: 13px;
-    color: var(--ink);
-    opacity: 0.9;
-    letter-spacing: 0.3px;
-    white-space: nowrap;
+  .subj-table { padding: 8px 12px 14px; }
+  .subj-row {
+    display: grid; grid-template-columns: 110px 1fr 150px 132px 36px; gap: 10px; align-items: center;
+    padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,.04);
   }
-  #objective::before {
-    content: '◆';
-    color: var(--gold);
-    margin-right: 8px;
-    font-size: 10px;
+  .subj-row.header { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 8px; }
+  .subj-row input.txt, .subj-row select {
+    background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.1); color: var(--ink);
+    border-radius: 7px; padding: 7px 9px; font-family: 'Inter', sans-serif; font-size: 13px; width: 100%;
   }
+  .subj-row input.txt:focus, .subj-row select:focus { outline: none; border-color: var(--panel-edge); }
+  .cat-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .hits-stepper { display: flex; align-items: center; gap: 6px; }
+  .hits-stepper button {
+    width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05); color: var(--ink); cursor: pointer; font-size: 14px; line-height: 1;
+  }
+  .hits-stepper button:hover { background: rgba(255,255,255,.12); }
+  .hits-val { min-width: 18px; text-align: center; font-weight: 700; color: var(--gold); font-size: 15px; }
+  .add-subj {
+    margin-top: 10px; background: transparent; border: 1px dashed rgba(255,255,255,.2); color: var(--muted);
+    padding: 9px; width: 100%; border-radius: 9px; cursor: pointer; font-size: 12px; transition: all .15s ease;
+  }
+  .add-subj:hover { border-color: var(--gold); color: var(--gold); }
+  .sem-empty { color: var(--muted); font-style: italic; font-size: 13px; padding: 10px 6px; }
 
-  /* Memory tracker pips */
-  #pips {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: var(--panel);
-    border: 1px solid var(--panel-edge);
-    border-radius: 12px;
-    padding: 12px 14px;
-    display: flex;
-    gap: 8px;
-  }
-  .pip {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1.5px solid currentColor;
-    transition: background 0.4s ease, transform 0.3s ease, box-shadow 0.3s ease;
-  }
-  .pip.collected {
-    background: currentColor;
-    box-shadow: 0 0 12px currentColor;
-    transform: scale(1.1);
-  }
+  /* flash overlay for damage */
+  #flash { position: absolute; inset: 0; background: var(--danger); opacity: 0; pointer-events: none; z-index: 8; transition: opacity .1s ease; }
 
-  /* ---------------- Dialog box ---------------- */
-  #dialog-box {
-    position: absolute;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    width: calc(100% - 60px);
-    max-width: 820px;
-    background: var(--panel);
-    border-radius: 16px;
-    padding: 22px 26px;
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    border: 1px solid var(--panel-edge);
-    box-shadow:
-      0 20px 50px rgba(0, 0, 0, 0.6),
-      0 0 0 4px rgba(0, 0, 0, 0.15);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-    z-index: 6;
-  }
-  #dialog-box.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-    pointer-events: auto;
-  }
-  #dialog-box .avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 26px;
-    font-weight: 600;
-    color: #1a1408;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.4), 0 0 24px currentColor;
-  }
-  #dialog-box .content {
-    flex: 1;
-    min-width: 0;
-  }
-  #dialog-box .speaker {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-weight: 600;
-    margin-bottom: 4px;
-  }
-  #dialog-box .theme {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
-  #dialog-box .text {
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--ink);
-    min-height: 50px;
-  }
-  #dialog-box .prompt {
-    margin-top: 12px;
-    font-size: 12px;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  #dialog-box .prompt .next { color: var(--gold); }
-  .blink { animation: blink 1.4s ease-in-out infinite; }
-  @keyframes blink {
-    50% { opacity: 0.35; }
-  }
-
-  /* ---------------- Toast ---------------- */
-  #toast {
-    position: absolute;
-    bottom: 90px;
-    left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    background: rgba(20, 24, 35, 0.95);
-    border: 1px solid var(--panel-edge);
-    border-radius: 999px;
-    padding: 10px 22px;
-    color: var(--gold);
-    font-size: 14px;
-    font-style: italic;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-    z-index: 7;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  }
-  #toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  /* ---------------- Ending ---------------- */
-  #ending-screen {
-    background: rgba(0, 0, 0, 0);
-    backdrop-filter: blur(0);
-    transition: background 1.2s ease, backdrop-filter 1.2s ease;
-  }
-  #ending-screen.show {
-    background: rgba(11, 13, 18, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  #ending-screen .ending-content {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 1s ease 0.4s, transform 1s ease 0.4s;
-    text-align: center;
-  }
-  #ending-screen.show .ending-content {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  #ending-screen h2 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 48px;
-    font-weight: 600;
-    color: var(--gold);
-    margin: 0 0 18px;
-  }
-  #ending-screen .quote {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 24px;
-    color: var(--ink);
-    max-width: 560px;
-    line-height: 1.5;
-    opacity: 0.9;
-  }
-
-  /* ---------------- Credits ---------------- */
-  #credits-screen {
-    overflow-y: auto;
-  }
-  #credits-screen .credits-inner {
-    max-width: 720px;
-    width: 100%;
-    text-align: center;
-  }
-  #credits-screen h1 {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 52px;
-    margin: 0 0 6px;
-    color: var(--gold);
-  }
-  #credits-screen .school {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    color: var(--muted);
-    margin-bottom: 36px;
-    font-size: 18px;
-  }
-  #credits-screen .label {
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 16px;
-  }
-  #credits-screen .team {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 14px;
-    margin-bottom: 36px;
-  }
-  .team-card {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-  }
-  .team-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--panel-edge);
-  }
-  .team-card .dot {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    box-shadow: 0 0 16px currentColor;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #1a1408;
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 600;
-    font-size: 18px;
-  }
-  .team-card .name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
-    color: var(--ink);
-  }
-  #credits-screen .legacy {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 18px;
-    color: var(--ink);
-    opacity: 0.85;
-    line-height: 1.7;
-    border-left: 2px solid var(--gold);
-    padding-left: 20px;
-    text-align: left;
-    margin: 0 auto 32px;
-    max-width: 520px;
-  }
-  #credits-screen .replay-hint {
-    color: var(--muted);
-    font-size: 13px;
-  }
-
-  /* ---------------- Mobile fit ---------------- */
-  @media (max-width: 980px) {
-    #game-frame {
-      border-radius: 0;
-      width: 100vw;
-      height: 100vh;
-    }
-  }
-
-  /* Subtle floating animation for dialog avatar glow */
-  @keyframes pulseGlow {
-    0%, 100% { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.4), 0 0 24px currentColor; }
-    50%      { box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.4), 0 0 36px currentColor; }
-  }
-  #dialog-box .avatar { animation: pulseGlow 2.4s ease-in-out infinite; }
+  @media (max-width: 980px) { #game-frame { border-radius: 0; width: 100vw; height: 100vh; } }
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="game-frame">
     <canvas id="c" width="960" height="640"></canvas>
+    <div id="flash"></div>
 
     <!-- HUD -->
     <div id="hud">
-      <div id="counter">
-        <div class="icon"></div>
-        <div>
-          <div class="label">Memories</div>
-          <div class="value"><span id="counter-current">0</span><span class="total"> / <span id="counter-total">7</span></span></div>
-        </div>
+      <div id="hud-left" class="hud-panel">
+        <div class="label">Now Surviving</div>
+        <div class="sem" id="hud-sem">1st Year · 1st Sem</div>
+        <div class="left" id="hud-left-count">Subjects left: 9</div>
       </div>
-      <div id="objective">Walk near each memory to remember.</div>
-      <div id="pips"></div>
-    </div>
-
-    <!-- Toast -->
-    <div id="toast"></div>
-
-    <!-- Dialog -->
-    <div id="dialog-box">
-      <div class="avatar" id="dialog-avatar">R</div>
-      <div class="content">
-        <div class="speaker" id="dialog-speaker">Speaker</div>
-        <div class="theme" id="dialog-theme">Theme</div>
-        <div class="text" id="dialog-text">...</div>
-        <div class="prompt">
-          <span id="dialog-progress">1 / 3</span>
-          <span class="next blink">Press <span class="key">SPACE</span> to continue ▸</span>
-        </div>
+      <div id="hud-center" class="hud-panel">
+        <div class="label">Motivation</div>
+        <div id="motivation-track"><div id="motivation-bar"></div></div>
+      </div>
+      <div id="hud-right" class="hud-panel">
+        <div class="label">Progress</div>
+        <div class="prog"><span id="hud-prog">1</span> / <span id="hud-prog-total">8</span></div>
       </div>
     </div>
 
-    <!-- Title screen -->
+    <!-- Title -->
     <div id="title-screen" class="screen">
-      <div class="badge">A graduation memory walk</div>
-      <h1>Last Walk</h1>
-      <h2>ACLC Legacy</h2>
-      <p class="tag">One final walk through ACLC College of Bukidnon. Find the memories scattered across campus, and unlock the graduation stage to leave your legacy.</p>
-      <button class="btn" id="start-btn">Begin Your Walk</button>
+      <div class="badge">Last Walk: ACLC Legacy</div>
+      <h1 class="title">Road to Graduation</h1>
+      <h2 class="sub">A BSIT survival shooter</h2>
+      <p class="tag">Every subject stands between you and the stage. Blast through all 8 semesters of the ACLC BSIT curriculum, dodge the quizzes and deadlines, and graduate. Your IT instructors have your back.</p>
+      <div class="btn-row">
+        <button class="btn" id="start-btn">Enroll &amp; Begin</button>
+        <button class="btn btn-ghost" id="settings-btn">⚙ Manage Subjects</button>
+      </div>
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--general)"></span>Gen-Ed — lone pellets</span>
+        <span><span class="swatch" style="background:var(--elective)"></span>Electives — shotgun spread</span>
+        <span><span class="swatch" style="background:var(--core)"></span>IT core — lasers &amp; area blasts</span>
+      </div>
       <div class="controls">
-        <span><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> or arrows to move</span>
-        <span><span class="key">SPACE</span> to continue dialogue</span>
+        <span><span class="key">A</span><span class="key">D</span> / <span class="key">←</span><span class="key">→</span> move &nbsp; <span class="key">W</span><span class="key">S</span> up/down</span>
+        <span><span class="key">SPACE</span> shoot</span>
       </div>
     </div>
 
-    <!-- Ending screen -->
+    <!-- Settings / CRUD -->
+    <div id="settings-screen" class="screen hidden">
+      <div class="settings-wrap">
+        <div class="settings-head">
+          <div>
+            <h1 class="settings-title">Manage Subjects</h1>
+            <div class="settings-sub">Edit each semester. Set how many hits a subject takes to pass and its category. Changes save automatically.</div>
+          </div>
+          <div class="settings-actions">
+            <button class="btn btn-sm" id="settings-add-sem">+ Add Semester</button>
+            <button class="btn btn-ghost btn-sm" id="settings-reset">Reset to Default</button>
+            <button class="btn btn-sm" id="settings-back">Done</button>
+          </div>
+        </div>
+        <div class="settings-legend">
+          <span><span class="swatch" style="background:var(--general)"></span>Gen-Ed / Minor</span>
+          <span><span class="swatch" style="background:var(--core)"></span>IT Core</span>
+          <span><span class="swatch" style="background:var(--elective)"></span>Elective</span>
+          <span class="settings-hint">Hits = bullets needed to clear the subject (1–9)</span>
+        </div>
+        <div id="semester-list"></div>
+      </div>
+    </div>
+
+    <!-- Transition -->
+    <div id="transition-screen" class="screen hidden">
+      <div class="card">
+        <h2 class="done" id="trans-done">Semester Cleared!</h2>
+        <div class="semname" id="trans-sem">1st Year · 1st Semester</div>
+        <div class="next-hint">Click or press <span class="key">SPACE</span> to enroll next semester</div>
+      </div>
+    </div>
+
+    <!-- Retry -->
+    <div id="retry-screen" class="screen hidden">
+      <div class="big">Burned Out</div>
+      <p class="msg">Your motivation hit zero. It happens to every student. Take a breath, grab some coffee, and re-take the semester.</p>
+      <button class="btn" id="retry-btn">Re-take Semester</button>
+    </div>
+
+    <!-- Ending -->
     <div id="ending-screen" class="screen hidden">
-      <div class="ending-content">
-        <h2>You have reached the stage.</h2>
-        <p class="quote">"Your walk ends here, but your legacy stays."</p>
-        <div style="margin-top: 32px;"><button class="btn" id="ending-continue">View Credits</button></div>
-      </div>
+      <h2>You Graduated!</h2>
+      <p class="quote">"Your walk ends here, but your legacy stays."</p>
+      <div style="margin-top: 30px;"><button class="btn" id="ending-continue">View Credits</button></div>
     </div>
 
-    <!-- Credits screen -->
+    <!-- Credits -->
     <div id="credits-screen" class="screen hidden">
-      <div class="credits-inner">
+      <div class="inner">
         <h1>Last Walk: ACLC Legacy</h1>
-        <div class="school">ACLC College of Bukidnon</div>
+        <div class="school">ACLC College of Bukidnon · BSIT Batch 2025–2026</div>
 
-        <div class="label">Created by</div>
-        <div class="team" id="team-grid"></div>
+        <div class="clabel">The Graduating Team</div>
+        <div class="team-row" id="team-row"></div>
 
-        <div class="label">A message to the juniors</div>
+        <div class="clabel">IT Instructors</div>
+        <div class="grid" id="instructor-grid"></div>
+
+        <div class="clabel">A message to the juniors</div>
         <p class="legacy">"The classrooms will stay the same, but every batch leaves a different story. To the juniors: keep learning, keep laughing, and make your own legacy."</p>
 
-        <button class="btn" id="replay-btn">Walk Again</button>
-        <div class="replay-hint" style="margin-top: 14px;">Or press <span class="key">SPACE</span></div>
+        <button class="btn" id="replay-btn">Play Again</button>
+        <div style="margin-top:12px; color:var(--muted); font-size:13px;">or press <span class="key">SPACE</span></div>
       </div>
     </div>
   </div>
@@ -582,198 +328,658 @@
 
 <script>
 "use strict";
-
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
-const W = canvas.width;
-const H = canvas.height;
+const W = canvas.width, H = canvas.height;
 
-// -------------------- Game State --------------------
-const STATE = { TITLE: 'title', PLAY: 'play', DIALOG: 'dialog', ENDING: 'ending', CREDITS: 'credits' };
-let state = STATE.TITLE;
-
-// -------------------- Map / Rooms --------------------
-const ROOMS = [
-  { name: 'Classroom',        x: 40,  y: 40,  w: 280, h: 200, color: '#3b3550' },
-  { name: 'Graduation Stage', x: 360, y: 40,  w: 240, h: 200, color: '#5b4421' },
-  { name: 'Computer Lab',     x: 640, y: 40,  w: 280, h: 200, color: '#234a52' },
-  { name: 'Canteen',          x: 40,  y: 300, w: 280, h: 180, color: '#5a3942' },
-  { name: 'Hallway',          x: 360, y: 260, w: 240, h: 240, color: '#2f3441' },
-  { name: 'Rest Area',        x: 640, y: 300, w: 280, h: 180, color: '#3a4a3d' },
-  { name: 'Entrance',         x: 40,  y: 540, w: 880, h: 80,  color: '#262932' },
+// ==================== DATA ====================
+const DEFAULT_SEMESTERS = [
+  { name: '1st Year · 1st Semester', subjects: [
+    { code: 'ITE 6100', title: 'Intro to Computing' },
+    { code: 'ITE 6102', title: 'Computer Programming 1' },
+    { code: 'GE 6103', title: 'Living in the IT Era' },
+    { code: 'GE 6100', title: 'Understanding the Self' },
+    { code: 'GE 6102', title: 'The Contemporary World' },
+    { code: 'GE 6106', title: 'Purposive Communication 1' },
+    { code: 'GE 6116', title: 'Science, Tech & Society' },
+    { code: 'ETHNS 6101', title: 'Euthenics 1' },
+  ]},
+  { name: '1st Year · 2nd Semester', subjects: [
+    { code: 'ITE 6104', title: 'Computer Programming 2' },
+    { code: 'CS 6105', title: 'Discrete Mathematics' },
+    { code: 'IT 6209', title: 'Intro to Multimedia' },
+    { code: 'IT 6219', title: 'Data Comm & Networking 1' },
+    { code: 'NSCI 6110', title: 'Calculus-Based Physics 1' },
+    { code: 'ETHNS 6102', title: 'Euthenics 2' },
+    { code: 'NSTP 6101', title: 'NSTP 1' },
+    { code: 'PATHFIT 6104', title: 'Movement & Competency' },
+  ]},
+  { name: '2nd Year · 1st Semester', subjects: [
+    { code: 'ITE 6201', title: 'Data Structures & Algorithms' },
+    { code: 'ITE 6202', title: 'Database Mgmt System 1' },
+    { code: 'IT 6220', title: 'Data Comm & Networking 2' },
+    { code: 'GE 6104', title: 'Gender and Society' },
+    { code: 'GE 6108', title: 'PH Popular Culture' },
+    { code: 'NSCI 6101', title: 'Calculus-Based Physics 2' },
+    { code: 'NSTP 6102', title: 'NSTP 2' },
+    { code: 'PATHFIT 6105', title: 'Exercise-Based Fitness' },
+  ]},
+  { name: '2nd Year · 2nd Semester', subjects: [
+    { code: 'ITE 6203', title: 'Database Mgmt System 2' },
+    { code: 'ITE 6200', title: 'App Dev & Emerging Tech' },
+    { code: 'ITE 6221', title: 'Information Management' },
+    { code: 'IT 6225', title: 'Info Assurance & Security 1' },
+    { code: 'IT 6221', title: 'Quantitative Methods' },
+    { code: 'ITE 6302', title: 'Technopreneurship' },
+    { code: 'GE 6111', title: 'Readings in PH History' },
+    { code: 'PATHFIT 6106', title: 'Individual/Dual Sports' },
+  ]},
+  { name: '3rd Year · 1st Semester', subjects: [
+    { code: 'IT 6208', title: 'System Integration & Arch 1' },
+    { code: 'IT 6222', title: 'Data Comm & Networking 3' },
+    { code: 'IT 6226', title: 'Info Assurance & Security 2' },
+    { code: 'ITE 6202', title: 'Social & Professional Issues' },
+    { code: 'ME 1', title: 'IT Major Elective 1' },
+    { code: 'GE 6107', title: 'Ethics' },
+    { code: 'GE 6115', title: 'Art Appreciation' },
+    { code: 'PATHFIT 6201', title: 'Team Sports' },
+  ]},
+  { name: '3rd Year · 2nd Semester', subjects: [
+    { code: 'IT 6301', title: 'System Admin & Maintenance' },
+    { code: 'IT 6302', title: 'Integrative Programming 1' },
+    { code: 'IT 6227', title: 'Data Comm & Networking 4' },
+    { code: 'ITE 6300', title: 'Cloud Computing & IoT' },
+    { code: 'ME 2', title: 'IT Major Elective 2' },
+    { code: 'GE 6114', title: 'Math in the Modern World' },
+    { code: 'GE 6300', title: 'Life & Works of Rizal' },
+  ]},
+  { name: '4th Year · 1st Semester', subjects: [
+    { code: 'IT 6398', title: 'IT Capstone Project 1' },
+    { code: 'CS 6209', title: 'Software Engineering 1' },
+    { code: 'CS 6206', title: 'Operating Systems' },
+    { code: 'IT 6200', title: 'Human-Computer Interaction' },
+    { code: 'ME 3', title: 'IT Major Elective 3' },
+  ]},
+  { name: '4th Year · 2nd Semester', subjects: [
+    { code: 'IT 6399', title: 'IT Capstone Project 2' },
+    { code: 'IT 6389', title: 'IT Practicum (486 hrs)' },
+    { code: 'ME 4', title: 'IT Major Elective 4' },
+  ]},
 ];
 
-const BOUNDS = { x: 30, y: 30, w: W - 60, h: H - 60 };
-const BARRIER = { x1: 360, x2: 600, y: 240 };
-let barrierLocked = true;
+const INSTRUCTORS = [
+  'Dexter Macalong',
+  'Joemarie A. Valiente',
+  'John Paul L. Gabule',
+  'Marcelo Salise Dupalco',
+  'James Paul Pandan',
+  'Brian P. Sia',
+  'Rheina Merci B. Ong',
+  'John Ezekiel V. Talampas',
+  'John Rey M. Rita',
+  'Alberto Montallana Jr.',
+  'Jann Michael C. Cinco',
+  'Rey A. Soldevilla',
+  'Erman Louie A. Faminiano',
+];
 
-// -------------------- Player --------------------
-const player = {
-  x: W / 2,
-  y: 590,
-  r: 11,
-  speed: 2.6,
-  color: '#ffd86b',
-  facing: 0,
+const TEAM = ['Glaizo Tagsip', 'Clifford Lauronilla', 'Denmark Vicoy', 'Eron Conde', 'John Michael D. Roxas', 'Jerome Baltazar'];
+
+const HAZARDS = ['QUIZ', 'EXAM', 'DEADLINE', 'PROJECT', 'RECITATION', 'SEATWORK'];
+
+// ---- Subject classification (defaults / auto-detect) ----
+function autoCategory(code) {
+  const c = (code || '').toUpperCase();
+  if (/^ME\b/.test(c)) return 'elective';
+  if (/^(IT|ITE|CS)\b/.test(c)) return 'core';
+  return 'general';
+}
+const CAPSTONE = new Set(['IT 6398', 'IT 6399', 'IT 6389']);
+function autoHits(code, cat) {
+  if (CAPSTONE.has((code || '').toUpperCase())) return 3;
+  return cat === 'general' ? 1 : 2;
+}
+const CAT_COLOR = { general: '#6bb8ff', core: '#ff7a6b', elective: '#c79bff' };
+const CAT_LABEL = { general: 'Gen-Ed / Minor', core: 'IT Core', elective: 'Elective' };
+
+// ---- Hard-coded weapon archetypes (NOT user-configurable) ----
+// cd = [minCooldown, maxCooldown] seconds between attacks
+const WEAPONS = {
+  // Gen-Ed / minors: a single weak, slow pellet. Easy to dodge.
+  pellet:  { cd: [2.2, 3.6], pSpeed: 3.0, dmg: 7,  label: 'pellet' },
+  // Electives: shotgun spread of pellets, moderate threat.
+  shotgun: { cd: [2.0, 3.2], pSpeed: 3.6, dmg: 6,  pellets: 4, spread: 0.55, label: 'shotgun' },
+  // IT core: charged LASER beam. Telegraphed, then a fast vertical beam. Hard.
+  laser:   { cd: [2.6, 4.0], charge: 0.85, beamTime: 0.45, dmg: 16, label: 'laser' },
+  // IT core / capstone: big slow AREA orb that expands. Hard to avoid up close.
+  bigarea: { cd: [3.0, 4.6], pSpeed: 1.7, dmg: 14, radius: 30, label: 'area blast' },
 };
 
-// -------------------- Memories (7 including John) --------------------
-const memories = [
-  {
-    name: 'Ruvie', x: 180, y: 130, color: '#ff9aa2', theme: 'Deadlines & Perseverance',
-    lines: [
-      '"Remember our reporting days?"',
-      '"Sleep-deprived, slides half-finished, somehow always making it to class."',
-      '"Deadlines taught me I am stronger than I think."',
-    ],
-    collected: false,
-  },
-  {
-    name: 'Glaizo', x: 780, y: 130, color: '#a0e7e5', theme: 'Coding & Debugging',
-    lines: [
-      '"console.log everywhere. That was my whole debugging strategy."',
-      '"Three hours hunting a bug. Missing semicolon."',
-      '"Code teaches patience the hard way."',
-    ],
-    collected: false,
-  },
-  {
-    name: 'Tresha', x: 180, y: 390, color: '#ffb085', theme: 'Friendship & Teamwork',
-    lines: [
-      '"Canteen breaks were the real classroom."',
-      '"We laughed, we vented, we shared snacks even when broke."',
-      '"Friendship made the hard days lighter."',
-    ],
-    collected: false,
-  },
-  {
-    name: 'Den', x: 780, y: 390, color: '#c3aed6', theme: 'Humor & Survival',
-    lines: [
-      '"Survival tip: laugh first, panic later."',
-      '"Some lectures hit different on an empty stomach."',
-      '"If you can joke about it, you can survive it."',
-    ],
-    collected: false,
-  },
-  {
-    name: 'Clifford', x: 480, y: 380, color: '#b5ead7', theme: 'Growth & School Life',
-    lines: [
-      '"Walked these halls every day for years."',
-      '"I came in unsure. I am leaving certain of who I am becoming."',
-      '"School shapes you slowly, then all at once."',
-    ],
-    collected: false,
-  },
-  {
-    name: 'Eron', x: 480, y: 290, color: '#ffe066', theme: 'Legacy & Moving Forward',
-    lines: [
-      '"Almost there. The stage is just ahead."',
-      '"What we leave behind is more than diplomas."',
-      '"Our legacy is whatever the juniors remember about us."',
-    ],
-    collected: false,
-  },
-  {
-    name: 'John', x: 140, y: 580, color: '#9ad0ff', theme: 'Beginnings & The First Step',
-    lines: [
-      '"This entrance again. Funny how a door can mean a thousand things."',
-      '"First day I walked through here, I had no idea what I was doing."',
-      '"Every walk starts with one step. This one is just the last."',
-    ],
-    collected: false,
-  },
-];
+// Which weapon a subject gets, by category. IT core gets the dangerous kit.
+function weaponFor(cat, hp, idx) {
+  if (cat === 'core') {
+    if (hp >= 3) return 'bigarea';        // capstone / practicum = area boss
+    return idx % 2 === 0 ? 'laser' : 'bigarea';
+  }
+  if (cat === 'elective') return 'shotgun';
+  return 'pellet';                         // general
+}
+function rand(min, max) { return min + Math.random() * (max - min); }
 
-// -------------------- Dialog (DOM-driven) --------------------
-const dialog = { active: false, lines: [], index: 0, current: null };
-
-const dialogBox = document.getElementById('dialog-box');
-const dialogAvatar = document.getElementById('dialog-avatar');
-const dialogSpeaker = document.getElementById('dialog-speaker');
-const dialogTheme = document.getElementById('dialog-theme');
-const dialogText = document.getElementById('dialog-text');
-const dialogProgress = document.getElementById('dialog-progress');
-
-// -------------------- Toast --------------------
-const toastEl = document.getElementById('toast');
-let toastTimer = null;
-function showToast(text, ms = 3200) {
-  toastEl.textContent = text;
-  toastEl.classList.add('show');
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+// Resolve effective category/hits for a subject (explicit fields win over auto-detect)
+function subjCat(s) { return s.cat || autoCategory(s.code); }
+function subjHits(s) {
+  if (typeof s.hits === 'number' && s.hits > 0) return s.hits;
+  return autoHits(s.code, subjCat(s));
 }
 
-// -------------------- HUD --------------------
-const counterCurrent = document.getElementById('counter-current');
-const counterTotal = document.getElementById('counter-total');
-const objectiveEl = document.getElementById('objective');
-const pipsEl = document.getElementById('pips');
+// ==================== PERSISTENCE ====================
+const STORAGE_KEY = 'aclc_legacy_semesters_v1';
 
-function buildPips() {
-  pipsEl.innerHTML = '';
-  memories.forEach((m, i) => {
-    const pip = document.createElement('div');
-    pip.className = 'pip';
-    pip.style.color = m.color;
-    pip.title = m.name;
-    pipsEl.appendChild(pip);
-  });
+// Normalize defaults into the explicit {code,title,cat,hits} shape
+function normalizeDefaults() {
+  return DEFAULT_SEMESTERS.map(sem => ({
+    name: sem.name,
+    subjects: sem.subjects.map(s => {
+      const cat = autoCategory(s.code);
+      return { code: s.code, title: s.title, cat, hits: autoHits(s.code, cat) };
+    }),
+  }));
 }
 
-function updateHUD() {
-  const got = memories.filter(m => m.collected).length;
-  counterCurrent.textContent = got;
-  counterTotal.textContent = memories.length;
-  objectiveEl.textContent = barrierLocked
-    ? 'Walk near each memory to remember.'
-    : 'Step onto the Graduation Stage.';
-  // Update pips
-  Array.from(pipsEl.children).forEach((pip, i) => {
-    pip.classList.toggle('collected', memories[i].collected);
-  });
+let SEMESTERS = normalizeDefaults();
+
+function saveSemesters() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(SEMESTERS)); } catch (e) { /* ignore */ }
+}
+function loadSemesters() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length) {
+      // sanitize
+      SEMESTERS = parsed.map((sem, i) => ({
+        name: typeof sem.name === 'string' ? sem.name : `Semester ${i + 1}`,
+        subjects: Array.isArray(sem.subjects) ? sem.subjects.map(s => ({
+          code: String(s.code || '').trim() || 'NEW',
+          title: String(s.title || '').trim() || 'Untitled Subject',
+          cat: ['general', 'core', 'elective'].includes(s.cat) ? s.cat : autoCategory(s.code),
+          hits: Math.max(1, Math.min(9, parseInt(s.hits, 10) || autoHits(s.code, s.cat || autoCategory(s.code)))),
+        })) : [],
+      }));
+    }
+  } catch (e) { /* corrupt data, keep defaults */ }
+}
+function resetSemestersToDefault() {
+  SEMESTERS = normalizeDefaults();
+  saveSemesters();
 }
 
-// -------------------- Screens --------------------
-const titleScreen = document.getElementById('title-screen');
-const endingScreen = document.getElementById('ending-screen');
-const creditsScreen = document.getElementById('credits-screen');
-const teamGrid = document.getElementById('team-grid');
+// ==================== STATE ====================
+const STATE = { TITLE: 'title', SETTINGS: 'settings', PLAY: 'play', TRANSITION: 'transition', RETRY: 'retry', ENDING: 'ending', CREDITS: 'credits' };
+let state = STATE.TITLE;
+let levelIndex = 0;
 
-function buildCredits() {
-  teamGrid.innerHTML = '';
-  memories.forEach(m => {
-    const card = document.createElement('div');
-    card.className = 'team-card';
-    card.innerHTML = `
-      <div class="dot" style="background: ${m.color}; color: #1a1408;">${m.name[0]}</div>
-      <div class="name">${m.name}</div>
-    `;
-    teamGrid.appendChild(card);
-  });
-}
+const player = { x: W / 2, y: H - 70, w: 38, h: 26, speed: 5.2, cooldown: 0 };
+const FIRE_RATE = 0.15;
+let motivation = 100;
 
-function showScreen(screenEl) { screenEl.classList.remove('hidden'); }
-function hideScreen(screenEl) { screenEl.classList.add('hidden'); }
+let enemies = [];
+let bullets = [];
+let hazards = [];   // enemy projectiles: pellets + area orbs
+let beams = [];     // laser beams
+let particles = [];
+let floats = [];
+let stars = [];
 
-// -------------------- Input --------------------
+let groupX = 0, groupY = 0, groupDir = 1;  // formation drift
+let hazardTimer = 0;   // legacy ambient timer (kept minimal)
+let soloTimer = 2.5;   // time until next solo dive is launched
+
+// ---- Wave system ----
+const WAVE_SIZE = 4;            // subjects per wave
+let waveQueue = [];            // array of subject-arrays for the current semester
+let waveIndex = 0;             // which wave is active
+let betweenWaves = false;      // true during the pause between waves
+let waveDelay = 0;             // countdown for that pause
+
+// ==================== INPUT ====================
 const keys = {};
 let pressedThisFrame = {};
-
+function isTyping() {
+  const el = document.activeElement;
+  return el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA');
+}
 addEventListener('keydown', (e) => {
+  if (isTyping()) return; // let form fields receive keys normally
   const k = e.key.toLowerCase();
   if (!keys[k]) pressedThisFrame[k] = true;
   keys[k] = true;
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
 });
 addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
-function consumePressed(k) {
-  if (pressedThisFrame[k]) { pressedThisFrame[k] = false; return true; }
-  return false;
+function consumePressed(k) { if (pressedThisFrame[k]) { pressedThisFrame[k] = false; return true; } return false; }
+
+// ==================== DOM ====================
+const hudSem = document.getElementById('hud-sem');
+const hudLeftCount = document.getElementById('hud-left-count');
+const hudProg = document.getElementById('hud-prog');
+const hudProgTotal = document.getElementById('hud-prog-total');
+const motivationBar = document.getElementById('motivation-bar');
+const flashEl = document.getElementById('flash');
+
+const titleScreen = document.getElementById('title-screen');
+const settingsScreen = document.getElementById('settings-screen');
+const transitionScreen = document.getElementById('transition-screen');
+const retryScreen = document.getElementById('retry-screen');
+const endingScreen = document.getElementById('ending-screen');
+const creditsScreen = document.getElementById('credits-screen');
+
+function show(el) { el.classList.remove('hidden'); }
+function hide(el) { el.classList.add('hidden'); }
+
+function updateHUD() {
+  const sem = SEMESTERS[levelIndex];
+  hudSem.textContent = sem.name.replace('Semester', 'Sem');
+  const left = enemies.filter(e => e.alive).length;
+  const totalWaves = waveQueue.length || 1;
+  hudLeftCount.textContent = `Wave ${Math.min(waveIndex + 1, totalWaves)}/${totalWaves} · ${left} left`;
+  hudProg.textContent = (levelIndex + 1);
+  hudProgTotal.textContent = SEMESTERS.length;
+  const m = Math.max(0, motivation);
+  motivationBar.style.width = m + '%';
+  motivationBar.style.background = m > 50
+    ? 'linear-gradient(90deg,#5aff9a,#ffd86b)'
+    : m > 25 ? 'linear-gradient(90deg,#ffd86b,#ff9a5a)'
+    : 'linear-gradient(90deg,#ff9a5a,#ff5470)';
 }
 
-// -------------------- Helpers --------------------
-function dist(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return Math.sqrt(dx*dx + dy*dy); }
+// ==================== STARFIELD ====================
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 70; i++) {
+    stars.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.6 + 0.4, v: Math.random() * 12 + 6 });
+  }
+}
+
+// ==================== LEVEL BUILD ====================
+function buildLevel(idx) {
+  const sem = SEMESTERS[idx];
+  enemies = [];
+  bullets = []; hazards = []; beams = []; particles = []; floats = [];
+  groupX = 0; groupY = 0; groupDir = 1;
+  hazardTimer = 1.2;
+  soloTimer = rand(2.0, 3.5);
+  motivation = 100;
+  waveQueue = [];
+  waveIndex = 0;
+  betweenWaves = false;
+  waveDelay = 0;
+  if (!sem) { updateHUD(); return; }
+
+  // Split this semester's subjects into waves of WAVE_SIZE.
+  const subs = sem.subjects.slice();
+  for (let i = 0; i < subs.length; i += WAVE_SIZE) {
+    waveQueue.push(subs.slice(i, i + WAVE_SIZE));
+  }
+  if (waveQueue.length) spawnWave(0);
+  updateHUD();
+}
+
+// Build the enemy ships for a single wave and fly them in from the top.
+function spawnWave(wi) {
+  waveIndex = wi;
+  const wave = waveQueue[wi] || [];
+  enemies = [];               // previous wave is already cleared before we get here
+  const count = wave.length;
+  const cols = Math.min(5, Math.max(1, count));
+  const cellW = 172, cellH = 64;
+  const eW = 150, eH = 50;
+  const gridW = cols * cellW;
+  const startX = (W - gridW) / 2 + cellW / 2;
+  const startY = 100;
+  wave.forEach((s, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const cat = subjCat(s);
+    const hp = subjHits(s);
+    const weapon = weaponFor(cat, hp, i);
+    const w = WEAPONS[weapon];
+    const homeX = startX + col * cellW;
+    const homeY = startY + row * cellH;
+    enemies.push({
+      code: s.code, title: s.title, cat, color: CAT_COLOR[cat],
+      homeX, homeY,                    // formation anchor
+      x: homeX, y: -80 - row * 50,     // fly in from above the screen
+      w: eW, h: eH, hp, maxHp: hp, alive: true, flash: 0,
+      mode: 'enter',                   // 'enter' | 'formation' | 'dive' | 'return'
+      weapon, fireTimer: rand(w.cd[0], w.cd[1]) + i * 0.12 + 1.0,
+      charge: 0, charging: false,
+      diveT: 0, diveDur: 0, ax: 0, sway: Math.random() * Math.PI * 2,
+      wob: Math.random() * Math.PI * 2,
+    });
+  });
+  groupX = 0; groupY = 0; groupDir = 1;
+  soloTimer = rand(2.5, 4.0);
+  betweenWaves = false;
+}
+
+// ==================== FLOW ====================
+function startGame() {
+  if (!SEMESTERS.length) { openSettings(); return; }
+  levelIndex = 0;
+  hide(titleScreen);
+  buildLevel(0);
+  state = STATE.PLAY;
+}
+
+function spawnFloat(x, y, text, color) { floats.push({ x, y, text, color, life: 1.1 }); }
+function spawnBurst(x, y, color) {
+  for (let i = 0; i < 14; i++) {
+    const a = Math.random() * Math.PI * 2, sp = Math.random() * 3 + 1;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6, color });
+  }
+}
+function damageFlash() { flashEl.style.opacity = '0.28'; setTimeout(() => flashEl.style.opacity = '0', 90); }
+
+function completeLevel() {
+  state = STATE.TRANSITION;
+  const sem = SEMESTERS[levelIndex];
+  document.getElementById('trans-sem').textContent = sem.name;
+  document.getElementById('trans-done').textContent = (levelIndex === SEMESTERS.length - 1)
+    ? 'Final Semester Cleared!' : 'Semester Cleared!';
+  show(transitionScreen);
+}
+
+function nextLevel() {
+  hide(transitionScreen);
+  levelIndex++;
+  if (levelIndex >= SEMESTERS.length) {
+    triggerGraduation();
+  } else {
+    buildLevel(levelIndex);
+    state = STATE.PLAY;
+  }
+}
+
+function triggerGraduation() {
+  state = STATE.ENDING;
+  show(endingScreen);
+}
+function showCredits() {
+  hide(endingScreen);
+  state = STATE.CREDITS;
+  show(creditsScreen);
+}
+function retrySemester() {
+  hide(retryScreen);
+  buildLevel(levelIndex);
+  state = STATE.PLAY;
+}
+function resetToTitle() {
+  hide(creditsScreen);
+  show(titleScreen);
+  state = STATE.TITLE;
+}
+
+// ==================== ENEMY WEAPONS ====================
+function fireEnemyWeapon(e, W_) {
+  const ox = e.x, oy = e.y + e.h / 2;
+  if (e.weapon === 'pellet') {
+    hazards.push({ kind: 'pellet', x: ox, y: oy, vx: 0, vy: W_.pSpeed + levelIndex * 0.2, dmg: W_.dmg, color: e.color, label: HAZARDS[Math.floor(Math.random() * HAZARDS.length)] });
+  } else if (e.weapon === 'shotgun') {
+    const n = W_.pellets;
+    for (let i = 0; i < n; i++) {
+      const a = (i - (n - 1) / 2) * (W_.spread / (n - 1 || 1));
+      hazards.push({ kind: 'shot', x: ox, y: oy, vx: Math.sin(a) * W_.pSpeed, vy: Math.cos(a) * W_.pSpeed, dmg: W_.dmg, color: e.color });
+    }
+  } else if (e.weapon === 'laser') {
+    e.charging = true; e.charge = 0; // beam fires when charge completes
+  } else if (e.weapon === 'bigarea') {
+    const dx = player.x - ox, dy = player.y - oy;
+    const d = Math.hypot(dx, dy) || 1;
+    hazards.push({ kind: 'area', x: ox, y: oy, vx: (dx / d) * W_.pSpeed, vy: (dy / d) * W_.pSpeed * 0.6 + 0.5, dmg: W_.dmg, r: 8, maxR: W_.radius, color: e.color });
+  }
+}
+
+// ==================== UPDATE ====================
+function update(dt) {
+  // starfield always
+  for (const st of stars) { st.y += st.v * dt; if (st.y > H) { st.y = 0; st.x = Math.random() * W; } }
+
+  if (state !== STATE.PLAY) {
+    if (state === STATE.TITLE && (consumePressed(' ') || consumePressed('enter'))) startGame();
+    else if (state === STATE.TRANSITION && (consumePressed(' ') || consumePressed('enter'))) nextLevel();
+    else if (state === STATE.RETRY && (consumePressed(' ') || consumePressed('enter'))) retrySemester();
+    else if (state === STATE.ENDING && (consumePressed(' ') || consumePressed('enter'))) showCredits();
+    else if (state === STATE.CREDITS && (consumePressed(' ') || consumePressed('enter'))) resetToTitle();
+    // keep particles/floats animating on overlays for polish
+    updateEffects(dt);
+    return;
+  }
+
+  // ---- Player movement ----
+  let dx = 0, dy = 0;
+  if (keys['arrowleft'] || keys['a']) dx -= 1;
+  if (keys['arrowright'] || keys['d']) dx += 1;
+  if (keys['arrowup'] || keys['w']) dy -= 1;
+  if (keys['arrowdown'] || keys['s']) dy += 1;
+  player.x += dx * player.speed;
+  player.y += dy * player.speed;
+  player.x = Math.max(player.w / 2 + 10, Math.min(W - player.w / 2 - 10, player.x));
+  player.y = Math.max(H * 0.58, Math.min(H - 30, player.y));
+
+  // ---- Shooting ----
+  player.cooldown -= dt;
+  if (keys[' '] && player.cooldown <= 0) {
+    bullets.push({ x: player.x, y: player.y - player.h / 2, v: 9 });
+    player.cooldown = FIRE_RATE;
+  }
+
+  // ---- Bullets ----
+  for (const b of bullets) b.y -= b.v;
+  bullets = bullets.filter(b => b.y > -10);
+
+  // ---- Between-wave breather: count down, then launch next wave ----
+  if (betweenWaves) {
+    waveDelay -= dt;
+    if (waveDelay <= 0) {
+      spawnWave(waveIndex + 1);
+      updateHUD();
+    }
+  }
+
+  // ---- Group drift (formation ships sway side to side) ----
+  const alive = enemies.filter(e => e.alive);
+  const total = enemies.length || 1;
+  const clearedRatio = 1 - alive.length / total;
+  const driftSpeed = (0.5 + levelIndex * 0.1) * (1 + clearedRatio * 1.4);
+  groupX += groupDir * driftSpeed * dt * 60;
+  // bounce the formation band off the side walls. Use ALL alive ships' anchors
+  // (not just those in formation) so the band can never wander off-screen and
+  // strand unreachable targets.
+  let minX = Infinity, maxX = -Infinity;
+  for (const e of alive) {
+    const cx = e.homeX + groupX;
+    minX = Math.min(minX, cx - e.w / 2);
+    maxX = Math.max(maxX, cx + e.w / 2);
+  }
+  if (minX !== Infinity) {
+    if (maxX > W - 16) { groupX -= (maxX - (W - 16)); groupDir = -1; groupY += 16; }
+    else if (minX < 16) { groupX += (16 - minX); groupDir = 1; groupY += 16; }
+  }
+
+  // ---- Launch solo dives ----
+  soloTimer -= dt;
+  const divers = alive.filter(e => e.mode === 'dive' || e.mode === 'return').length;
+  // scale divers with semester, but always leave part of the wave in formation
+  const maxDivers = Math.min(1 + Math.floor(levelIndex / 2), Math.max(1, Math.ceil(alive.length / 2)));
+  if (soloTimer <= 0 && divers < maxDivers) {
+    const candidates = alive.filter(e => e.mode === 'formation');
+    if (candidates.length) {
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      pick.mode = 'dive';
+      pick.diveT = 0;
+      pick.diveDur = rand(3.0, 4.5);
+      pick.ax = (player.x - pick.x) > 0 ? 1 : -1;
+    }
+    soloTimer = rand(1.4, 3.0) * Math.max(0.5, 1 - levelIndex * 0.06);
+  }
+
+  // ---- Per-enemy behavior + weapons ----
+  let maxBottom = -Infinity;
+  for (const e of alive) {
+    const W_ = WEAPONS[e.weapon];
+
+    if (e.mode === 'enter') {
+      // fly in from the top to the formation anchor
+      const tx = e.homeX + groupX;
+      const ty = e.homeY + groupY;
+      e.x += (tx - e.x) * Math.min(1, dt * 4);
+      e.y += (ty - e.y) * Math.min(1, dt * 4);
+      if (Math.abs(e.y - ty) < 4) { e.mode = 'formation'; }
+    } else if (e.mode === 'formation') {
+      // ease toward formation anchor
+      const tx = e.homeX + groupX;
+      const ty = e.homeY + groupY + Math.sin(e.wob + performance.now() * 0.0015) * 4;
+      e.x += (tx - e.x) * Math.min(1, dt * 6);
+      e.y += (ty - e.y) * Math.min(1, dt * 6);
+    } else if (e.mode === 'dive') {
+      e.diveT += dt;
+      e.sway += dt * 3;
+      // swoop downward with a weaving horizontal motion, drifting toward the player
+      const fall = (60 + levelIndex * 8) * dt;
+      e.y += fall;
+      e.x += (Math.sin(e.sway) * 60 + e.ax * 40) * dt;
+      e.x = Math.max(e.w / 2, Math.min(W - e.w / 2, e.x));
+      if (e.y > H - 110 || e.diveT > e.diveDur) {
+        e.mode = 'return';
+      }
+    } else if (e.mode === 'return') {
+      // fly back up and re-slot into formation
+      const tx = e.homeX + groupX;
+      const ty = e.homeY + groupY;
+      e.x += (tx - e.x) * Math.min(1, dt * 3);
+      e.y += (ty - e.y) * Math.min(1, dt * 3);
+      if (Math.abs(e.x - tx) < 6 && Math.abs(e.y - ty) < 6) { e.mode = 'formation'; }
+    }
+
+    maxBottom = Math.max(maxBottom, e.y + e.h / 2);
+
+    // ----- Weapon firing (ships still flying in don't shoot yet) -----
+    if (e.mode === 'enter') continue;
+    e.fireTimer -= dt;
+    if (e.charging) {
+      e.charge += dt;
+      if (e.charge >= W_.charge) {
+        // fire the laser beam
+        e.charging = false; e.charge = 0;
+        beams.push({ x: e.x, w: 12, top: e.y + e.h / 2, life: W_.beamTime, dmg: W_.dmg, color: e.color });
+        e.fireTimer = rand(W_.cd[0], W_.cd[1]);
+      }
+    } else if (e.fireTimer <= 0) {
+      fireEnemyWeapon(e, W_);
+      if (e.weapon !== 'laser') e.fireTimer = rand(W_.cd[0], W_.cd[1]);
+    }
+  }
+
+  // ---- Group overwhelm if they push too low ----
+  if (maxBottom > H - 80) {
+    motivation -= 20;
+    groupY = Math.max(0, groupY - 60);
+    for (const e of alive) if (e.mode !== 'formation') { e.mode = 'return'; }
+    damageFlash();
+    spawnFloat(W / 2, H - 150, 'The workload caught up!', '#ff5470');
+    if (motivation <= 0) { motivation = 0; updateHUD(); state = STATE.RETRY; show(retryScreen); return; }
+  }
+
+  // ---- Bullet vs enemy ----
+  for (const b of bullets) {
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (b.x > e.x - e.w / 2 && b.x < e.x + e.w / 2 && b.y > e.y - e.h / 2 && b.y < e.y + e.h / 2) {
+        e.hp--; e.flash = 0.12; b.y = -999;
+        if (e.hp <= 0) {
+          e.alive = false;
+          spawnBurst(e.x, e.y, e.color);
+          spawnFloat(e.x, e.y, 'PASSED ✓', '#5aff9a');
+        }
+        break;
+      }
+    }
+  }
+  bullets = bullets.filter(b => b.y > -10);
+
+  // ---- Move enemy projectiles ----
+  for (const hz of hazards) {
+    hz.x += (hz.vx || 0);
+    hz.y += hz.vy;
+    if (hz.kind === 'area') { hz.r = Math.min(hz.maxR, hz.r + dt * 26); }
+  }
+
+  // ---- Laser beams ----
+  for (const bm of beams) bm.life -= dt;
+  beams = beams.filter(bm => bm.life > 0);
+
+  // ---- Projectile vs player ----
+  const phw = player.w / 2, phh = player.h / 2;
+  for (const hz of hazards) {
+    let hit = false;
+    if (hz.kind === 'area') {
+      const dx = hz.x - player.x, dy = hz.y - player.y;
+      if (Math.hypot(dx, dy) < hz.r + phh * 0.7) hit = true;
+    } else {
+      if (hz.y > player.y - phh && hz.y < player.y + phh && hz.x > player.x - phw && hz.x < player.x + phw) hit = true;
+    }
+    if (hit) {
+      hz.dead = true;
+      motivation -= hz.dmg;
+      damageFlash();
+      if (motivation <= 0) { motivation = 0; updateHUD(); state = STATE.RETRY; show(retryScreen); return; }
+    }
+  }
+  hazards = hazards.filter(hz => !hz.dead && hz.y < H + 40 && hz.x > -40 && hz.x < W + 40);
+
+  // ---- Beam vs player ----
+  for (const bm of beams) {
+    if (player.x > bm.x - bm.w / 2 - phw && player.x < bm.x + bm.w / 2 + phw && player.y + phh > bm.top) {
+      if (!bm.tagged || performance.now() - bm.tagged > 250) {
+        bm.tagged = performance.now();
+        motivation -= bm.dmg;
+        damageFlash();
+        if (motivation <= 0) { motivation = 0; updateHUD(); state = STATE.RETRY; show(retryScreen); return; }
+      }
+    }
+  }
+
+  // ---- Motivation slow regen ----
+  motivation = Math.min(100, motivation + dt * 2.5);
+
+  updateEffects(dt);
+  updateHUD();
+
+  // ---- Wave / Win check ----
+  if (alive.length === 0 && !betweenWaves) {
+    if (waveIndex + 1 < waveQueue.length) {
+      // more waves to come — short breather, then spawn the next wave
+      betweenWaves = true;
+      waveDelay = 1.4;
+      const remaining = waveQueue.length - (waveIndex + 1);
+      spawnFloat(W / 2, H * 0.4, `Wave cleared! ${remaining} to go`, '#5aff9a');
+    } else {
+      completeLevel();
+    }
+  }
+}
+
+function updateEffects(dt) {
+  for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= dt * 1.8; }
+  particles = particles.filter(p => p.life > 0);
+  for (const f of floats) { f.y -= 0.5; f.life -= dt; }
+  floats = floats.filter(f => f.life > 0);
+}
+
+// ==================== RENDER ====================
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -783,776 +989,431 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-function pointInRect(px, py, r) {
-  return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+function fitText(text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t + '…';
 }
 
-// -------------------- Game flow --------------------
-function startGame() {
-  state = STATE.PLAY;
-  hideScreen(titleScreen);
-  setTimeout(() => showToast('One last walk through ACLC College of Bukidnon.', 3500), 400);
-}
-
-function openDialog(memory) {
-  dialog.active = true;
-  dialog.lines = memory.lines;
-  dialog.index = 0;
-  dialog.current = memory;
-
-  dialogAvatar.textContent = memory.name[0];
-  dialogAvatar.style.background = memory.color;
-  dialogAvatar.style.color = '#1a1408';
-  dialogSpeaker.textContent = memory.name;
-  dialogSpeaker.style.color = memory.color;
-  dialogTheme.textContent = memory.theme;
-  renderDialogLine();
-  dialogBox.classList.add('show');
-  state = STATE.DIALOG;
-}
-
-function renderDialogLine() {
-  dialogText.textContent = dialog.lines[dialog.index];
-  dialogProgress.textContent = `${dialog.index + 1} / ${dialog.lines.length}`;
-}
-
-function advanceDialog() {
-  dialog.index++;
-  if (dialog.index >= dialog.lines.length) {
-    dialogBox.classList.remove('show');
-    dialog.active = false;
-    state = STATE.PLAY;
-    setTimeout(() => checkAllCollected(), 200);
-  } else {
-    renderDialogLine();
-  }
-}
-
-function checkAllCollected() {
-  const got = memories.filter(m => m.collected).length;
-  if (got === memories.length && barrierLocked) {
-    barrierLocked = false;
-    updateHUD();
-    showToast('✦ The graduation stage is now open ✦', 3800);
-  }
-}
-
-function triggerEnding() {
-  state = STATE.ENDING;
-  showScreen(endingScreen);
-  // Force reflow before adding 'show' so the transition runs
-  void endingScreen.offsetWidth;
-  endingScreen.classList.add('show');
-}
-
-function showCredits() {
-  state = STATE.CREDITS;
-  endingScreen.classList.remove('show');
-  hideScreen(endingScreen);
-  showScreen(creditsScreen);
-}
-
-function resetGame() {
-  memories.forEach(m => m.collected = false);
-  barrierLocked = true;
-  player.x = W / 2;
-  player.y = 590;
-  hideScreen(creditsScreen);
-  showScreen(titleScreen);
-  state = STATE.TITLE;
-  updateHUD();
-}
-
-// -------------------- Update --------------------
-function update(dt) {
-  if (state === STATE.DIALOG) {
-    if (consumePressed(' ') || consumePressed('enter') || consumePressed('e')) {
-      advanceDialog();
-    }
-    return;
-  }
-
-  if (state === STATE.TITLE || state === STATE.ENDING || state === STATE.CREDITS) {
-    if (state === STATE.TITLE && (consumePressed(' ') || consumePressed('enter'))) startGame();
-    if (state === STATE.ENDING && (consumePressed(' ') || consumePressed('enter'))) showCredits();
-    if (state === STATE.CREDITS && (consumePressed(' ') || consumePressed('enter'))) resetGame();
-    return;
-  }
-
-  // PLAY
-  let dx = 0, dy = 0;
-  if (keys['arrowleft']  || keys['a']) dx -= 1;
-  if (keys['arrowright'] || keys['d']) dx += 1;
-  if (keys['arrowup']    || keys['w']) dy -= 1;
-  if (keys['arrowdown']  || keys['s']) dy += 1;
-  if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
-
-  let nx = player.x + dx * player.speed;
-  let ny = player.y + dy * player.speed;
-
-  nx = Math.max(BOUNDS.x + player.r, Math.min(BOUNDS.x + BOUNDS.w - player.r, nx));
-  ny = Math.max(BOUNDS.y + player.r, Math.min(BOUNDS.y + BOUNDS.h - player.r, ny));
-
-  if (barrierLocked) {
-    const crossingX = nx >= BARRIER.x1 && nx <= BARRIER.x2;
-    if (crossingX) {
-      if (player.y > BARRIER.y && ny < BARRIER.y + player.r + 2) {
-        ny = BARRIER.y + player.r + 2;
-      }
-      if (player.y < BARRIER.y && ny > BARRIER.y - player.r - 2) {
-        ny = BARRIER.y - player.r - 2;
-      }
-    }
-  }
-
-  player.x = nx;
-  player.y = ny;
-  if (dx !== 0 || dy !== 0) player.facing += dt * 8;
-
-  // Memory pickups
-  for (const m of memories) {
-    if (m.collected) continue;
-    if (dist(player.x, player.y, m.x, m.y) < player.r + 18) {
-      m.collected = true;
-      updateHUD();
-      openDialog(m);
-      break;
-    }
-  }
-
-  // Stage entry
-  if (!barrierLocked && state === STATE.PLAY) {
-    const stage = ROOMS.find(r => r.name === 'Graduation Stage');
-    if (pointInRect(player.x, player.y, stage)) triggerEnding();
-  }
-}
-
-// -------------------- Render (canvas: world only) --------------------
 function drawBackground() {
-  ctx.fillStyle = '#141823';
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,255,255,0.025)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-}
-
-function drawRooms() {
-  for (const r of ROOMS) {
-    // Floor with subtle inner shading
-    ctx.fillStyle = r.color;
-    roundRect(r.x, r.y, r.w, r.h, 14);
-    ctx.fill();
-    // Soft inner gradient for depth
-    const g = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
-    g.addColorStop(0, 'rgba(255,255,255,0.04)');
-    g.addColorStop(1, 'rgba(0,0,0,0.18)');
-    ctx.fillStyle = g;
-    roundRect(r.x, r.y, r.w, r.h, 14);
-    ctx.fill();
-    // Tile pattern subtle
-    ctx.save();
-    roundRect(r.x, r.y, r.w, r.h, 14);
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-    ctx.lineWidth = 1;
-    for (let x = r.x; x < r.x + r.w; x += 24) {
-      ctx.beginPath(); ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.h); ctx.stroke();
-    }
-    for (let y = r.y; y < r.y + r.h; y += 24) {
-      ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.w, y); ctx.stroke();
-    }
-    ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b1020');
+  g.addColorStop(1, '#0e1320');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (const st of stars) {
+    ctx.globalAlpha = 0.3 + (st.s / 2);
+    ctx.fillRect(st.x, st.y, st.s, st.s);
   }
-  ctx.strokeStyle = 'rgba(255, 216, 107, 0.18)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h);
+  ctx.globalAlpha = 1;
 }
 
-// -------------------- Furniture / Decoration Primitives --------------------
-function fillR(x, y, w, h, r, color) {
-  ctx.fillStyle = color;
-  roundRect(x, y, w, h, r);
-  ctx.fill();
-}
-
-// Top-down student desk + chair
-function drawDesk(cx, cy, w = 22, h = 14, chairSide = 'bottom') {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  roundRect(cx - w/2 + 1, cy - h/2 + 2, w, h, 2); ctx.fill();
-  // Desk top
-  fillR(cx - w/2, cy - h/2, w, h, 2, '#8b6a44');
-  // Wood grain highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.08)';
-  ctx.fillRect(cx - w/2 + 2, cy - h/2 + 1, w - 4, 1.5);
-  // Edge shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.fillRect(cx - w/2, cy + h/2 - 1.5, w, 1.5);
-  // Chair
-  const co = chairSide === 'bottom' ? 1 : -1;
-  fillR(cx - 5, cy + (h/2 + 1) * co, 10, 5, 1.5, '#2e2e34');
-  ctx.fillStyle = 'rgba(255,255,255,0.1)';
-  ctx.fillRect(cx - 4, cy + (h/2 + 1) * co + (co > 0 ? 0 : 3), 8, 1);
-}
-
-// Top-down computer workstation
-function drawComputer(cx, cy) {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  roundRect(cx - 13, cy - 7, 28, 16, 2); ctx.fill();
-  // Desk
-  fillR(cx - 14, cy - 8, 28, 16, 2, '#5a4636');
-  // Wood highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  ctx.fillRect(cx - 13, cy - 7.5, 26, 1);
-  // Monitor base (back of desk)
-  fillR(cx - 11, cy - 8, 22, 6, 1, '#15171c');
-  // Screen
-  ctx.fillStyle = '#1f4a55';
-  ctx.fillRect(cx - 9, cy - 7, 18, 4);
-  // Glow / animated content
-  const flicker = 0.7 + Math.sin(performance.now() * 0.005 + cx) * 0.3;
-  ctx.fillStyle = `rgba(94, 197, 214, ${flicker})`;
-  ctx.fillRect(cx - 8, cy - 6, 5, 1);
-  ctx.fillRect(cx - 8, cy - 4.5, 8, 1);
-  ctx.fillRect(cx + 1, cy - 6, 6, 1);
-  // Chair behind
-  fillR(cx - 5, cy + 4, 10, 5, 1.5, '#2e2e34');
-}
-
-// Whiteboard (top of room)
-function drawWhiteboard(cx, cy, w = 200, h = 14) {
-  // Frame
-  fillR(cx - w/2 - 2, cy - h/2 - 2, w + 4, h + 4, 2, '#3a3a3a');
-  // Board
-  fillR(cx - w/2, cy - h/2, w, h, 1, '#f1efe6');
-  // Marker scribbles
-  ctx.strokeStyle = '#d65a5a'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(cx - w/2 + 8, cy - 1); ctx.lineTo(cx - w/2 + 30, cy - 1); ctx.stroke();
-  ctx.strokeStyle = '#4a7eda';
-  ctx.beginPath(); ctx.moveTo(cx - w/2 + 36, cy + 2); ctx.lineTo(cx - w/2 + 62, cy + 2); ctx.stroke();
-  ctx.strokeStyle = '#3aa84a';
-  ctx.beginPath(); ctx.moveTo(cx - w/2 + 70, cy - 1); ctx.lineTo(cx - w/2 + 100, cy - 1); ctx.stroke();
-  // Marker tray
-  ctx.fillStyle = '#5a5a5a';
-  ctx.fillRect(cx - w/2, cy + h/2 + 1, w, 2);
-}
-
-// Round canteen table with 4 chairs
-function drawCanteenTable(cx, cy, r = 13) {
-  // Chairs (top, right, bottom, left)
-  ctx.fillStyle = '#5a3e2a';
-  [[0, -r - 5], [r + 5, 0], [0, r + 5], [-r - 5, 0]].forEach(([dx, dy]) => {
-    ctx.beginPath();
-    ctx.arc(cx + dx, cy + dy, 4, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  // Table shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.arc(cx + 1, cy + 2, r, 0, Math.PI * 2); ctx.fill();
-  // Table top
-  ctx.fillStyle = '#b58a5e';
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-  // Table rim
-  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
-  ctx.lineWidth = 1.5; ctx.stroke();
-  // Highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.15)';
-  ctx.beginPath(); ctx.arc(cx - r/3, cy - r/3, r/3, 0, Math.PI * 2); ctx.fill();
-}
-
-// Canteen serving counter with display
-function drawCounter(cx, cy, w = 70, h = 16) {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  roundRect(cx - w/2 + 1, cy - h/2 + 2, w, h, 2); ctx.fill();
-  // Counter base
-  fillR(cx - w/2, cy - h/2, w, h, 2, '#3e505b');
-  // Top edge
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(cx - w/2 + 2, cy - h/2 + 1, w - 4, 1.5);
-  // Display window (food display)
-  fillR(cx - w/2 + 3, cy - h/2 + 4, w - 6, h/2 - 2, 1, '#1a2530');
-  // Food items as small dots
-  ctx.fillStyle = '#ff9a5a';
-  ctx.fillRect(cx - w/2 + 6, cy - 3, 3, 2);
-  ctx.fillStyle = '#ffe066';
-  ctx.fillRect(cx - w/2 + 12, cy - 3, 3, 2);
-  ctx.fillStyle = '#a0e7e5';
-  ctx.fillRect(cx - w/2 + 18, cy - 3, 3, 2);
-  // Glow
-  ctx.fillStyle = 'rgba(255, 216, 107, 0.25)';
-  ctx.fillRect(cx - w/2 + 3, cy - h/2 + 4, w - 6, 1);
-}
-
-// Sofa (top-down)
-function drawSofa(cx, cy, w = 50, h = 18, color = '#6a4a8a') {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  roundRect(cx - w/2 + 1, cy - h/2 + 2, w, h, 5); ctx.fill();
-  // Backrest (darker, rear)
-  fillR(cx - w/2, cy - h/2, w, h * 0.4, 4, shade(color, -0.2));
-  // Seat cushions
-  fillR(cx - w/2 + 2, cy - h/2 + h * 0.35, w - 4, h * 0.6, 3, color);
-  // Cushion divider
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.fillRect(cx - 0.5, cy - h/2 + h * 0.4, 1, h * 0.55);
-  // Highlights on cushions
-  ctx.fillStyle = 'rgba(255,255,255,0.15)';
-  ctx.fillRect(cx - w/2 + 4, cy - h/2 + h * 0.4, w/2 - 6, 1.5);
-  ctx.fillRect(cx + 2, cy - h/2 + h * 0.4, w/2 - 6, 1.5);
-  // Armrests
-  fillR(cx - w/2, cy - h/2 + h * 0.3, 4, h * 0.7, 2, shade(color, -0.15));
-  fillR(cx + w/2 - 4, cy - h/2 + h * 0.3, 4, h * 0.7, 2, shade(color, -0.15));
-}
-
-// Coffee table
-function drawCoffeeTable(cx, cy, w = 28, h = 14) {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  roundRect(cx - w/2 + 1, cy - h/2 + 2, w, h, 2); ctx.fill();
-  fillR(cx - w/2, cy - h/2, w, h, 2, '#4a3424');
-  // Glass top reflection
-  ctx.fillStyle = 'rgba(180, 200, 220, 0.15)';
-  ctx.fillRect(cx - w/2 + 2, cy - h/2 + 2, w - 4, h - 4);
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  ctx.fillRect(cx - w/2 + 3, cy - h/2 + 3, w/3, 1);
-  // Magazine/book
-  ctx.fillStyle = '#d65a5a';
-  ctx.fillRect(cx - 4, cy - 2, 8, 5);
-  ctx.fillStyle = 'rgba(255,255,255,0.4)';
-  ctx.fillRect(cx - 3, cy - 1, 6, 0.5);
-}
-
-// Potted plant
-function drawPlant(cx, cy) {
-  // Pot
-  fillR(cx - 5, cy + 1, 10, 7, 1, '#7a3e2a');
-  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-  ctx.fillRect(cx - 5, cy + 7, 10, 1);
-  // Leaves
-  ctx.fillStyle = '#3e6a3e';
-  [[0, -3, 5], [-4, -2, 4], [4, -2, 4], [-2, -6, 4], [2, -6, 4]].forEach(([dx, dy, r]) => {
-    ctx.beginPath(); ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2); ctx.fill();
-  });
-  // Highlight leaves
-  ctx.fillStyle = '#6ba56b';
-  ctx.beginPath(); ctx.arc(cx - 1, cy - 5, 2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 2, cy - 3, 1.5, 0, Math.PI * 2); ctx.fill();
-}
-
-// Locker bank (top-down: long rect with vertical divisions)
-function drawLockerBank(x, y, w, h, count = 4) {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  roundRect(x + 1, y + 2, w, h, 1); ctx.fill();
-  // Body
-  fillR(x, y, w, h, 1, '#4a5560');
-  // Top shine
-  ctx.fillStyle = 'rgba(255,255,255,0.15)';
-  ctx.fillRect(x, y, w, 2);
-  // Divisions
-  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-  ctx.lineWidth = 1;
-  for (let i = 1; i < count; i++) {
-    const lx = x + (w / count) * i;
-    ctx.beginPath(); ctx.moveTo(lx, y + 1); ctx.lineTo(lx, y + h - 1); ctx.stroke();
-  }
-  // Handles
-  ctx.fillStyle = '#cfd4db';
-  for (let i = 0; i < count; i++) {
-    const lx = x + (w / count) * (i + 0.5);
-    ctx.fillRect(lx - 1, y + h - 4, 2, 1.5);
-  }
-}
-
-// Notice / bulletin board
-function drawNoticeBoard(cx, cy, w = 26, h = 18) {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  roundRect(cx - w/2 + 1, cy - h/2 + 2, w, h, 1); ctx.fill();
-  // Frame
-  fillR(cx - w/2, cy - h/2, w, h, 1, '#5a3e2a');
-  // Cork
-  fillR(cx - w/2 + 1.5, cy - h/2 + 1.5, w - 3, h - 3, 0.5, '#c08a55');
-  // Texture
-  ctx.fillStyle = 'rgba(0,0,0,0.1)';
-  for (let i = 0; i < 6; i++) {
-    ctx.fillRect(cx - w/2 + 2 + (i * 4) % (w - 4), cy - h/2 + 3 + (i * 3) % (h - 6), 1, 1);
-  }
-  // Pinned notes
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(cx - 7, cy - 5, 5, 4);
-  ctx.fillStyle = '#ffe066';
-  ctx.fillRect(cx + 0, cy - 4, 5, 4);
-  ctx.fillStyle = '#a0e7e5';
-  ctx.fillRect(cx - 4, cy + 1, 5, 4);
-  // Pins
-  ctx.fillStyle = '#d65a5a';
-  ctx.beginPath(); ctx.arc(cx - 4.5, cy - 4, 0.7, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + 2.5, cy - 3, 0.7, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(cx - 1.5, cy + 2, 0.7, 0, Math.PI * 2); ctx.fill();
-}
-
-// Bench (in hallway)
-function drawBench(cx, cy, w = 40, h = 10) {
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  roundRect(cx - w/2 + 1, cy - h/2 + 2, w, h, 2); ctx.fill();
-  fillR(cx - w/2, cy - h/2, w, h, 2, '#7a5a3a');
-  // Slats
-  ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.fillRect(cx - w/2 + 4, cy - h/2 + h/3, w - 8, 0.8);
-  ctx.fillRect(cx - w/2 + 4, cy + h/3, w - 8, 0.8);
-  // Highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.1)';
-  ctx.fillRect(cx - w/2 + 2, cy - h/2 + 1, w - 4, 1);
-}
-
-// Stage with podium and banner
-function drawStage(cx, cy, w = 180, h = 80) {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.5)';
-  roundRect(cx - w/2 + 2, cy - h/2 + 3, w, h, 4); ctx.fill();
-  // Wooden platform
-  fillR(cx - w/2, cy - h/2, w, h, 4, '#7a5536');
-  // Plank lines
-  ctx.strokeStyle = 'rgba(0,0,0,0.18)';
-  ctx.lineWidth = 1;
-  for (let i = 1; i < 5; i++) {
-    const px = cx - w/2 + (w / 5) * i;
-    ctx.beginPath(); ctx.moveTo(px, cy - h/2 + 3); ctx.lineTo(px, cy + h/2 - 3); ctx.stroke();
-  }
-  // Carpet runner
-  fillR(cx - w/2 + 8, cy - h/2 + 8, w - 16, h - 16, 2, '#8a3030');
-  ctx.fillStyle = 'rgba(255, 216, 107, 0.4)';
-  ctx.fillRect(cx - w/2 + 10, cy - h/2 + 10, w - 20, 1);
-  ctx.fillRect(cx - w/2 + 10, cy + h/2 - 11, w - 20, 1);
-  // Podium
-  fillR(cx - 13, cy - 9, 26, 18, 2, '#2e1f12');
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  ctx.fillRect(cx - 11, cy - 8, 22, 1.5);
-  // Microphone
-  ctx.fillStyle = '#999';
-  ctx.fillRect(cx - 0.5, cy - 11, 1, 3);
-  ctx.fillStyle = '#444';
-  ctx.beginPath(); ctx.arc(cx, cy - 12, 1.5, 0, Math.PI * 2); ctx.fill();
-
-  // Banner above stage
-  fillR(cx - w/2 + 16, cy - h/2 - 16, w - 32, 12, 1, '#5a3a8a');
-  // Banner ties (gold)
-  ctx.fillStyle = '#ffd86b';
-  ctx.fillRect(cx - w/2 + 14, cy - h/2 - 18, 4, 4);
-  ctx.fillRect(cx + w/2 - 18, cy - h/2 - 18, 4, 4);
-  // Text
-  ctx.fillStyle = '#ffd86b';
-  ctx.font = '700 8px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('★ CONGRATULATIONS ★', cx, cy - h/2 - 10);
-}
-
-// Audience chair (single, top-down)
-function drawAudienceChair(cx, cy) {
-  // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.fillRect(cx - 3.5, cy - 2.5, 8, 7);
-  // Seat
-  fillR(cx - 4, cy - 3, 8, 8, 1.5, '#3a2f3f');
-  // Backrest
-  ctx.fillStyle = '#2a1f2f';
-  ctx.fillRect(cx - 4, cy - 3, 8, 2);
-  // Highlight
-  ctx.fillStyle = 'rgba(255,255,255,0.1)';
-  ctx.fillRect(cx - 3.5, cy + 1, 7, 0.8);
-}
-
-// ACLC entrance arch / sign
-function drawArch(cx, cy, w = 150, h = 28) {
-  // Pillars
-  fillR(cx - w/2 - 6, cy - h/2 - 6, 10, h + 12, 1, '#3a2a1c');
-  fillR(cx + w/2 - 4, cy - h/2 - 6, 10, h + 12, 1, '#3a2a1c');
-  // Pillar tops (gold caps)
-  fillR(cx - w/2 - 7, cy - h/2 - 8, 12, 3, 1, '#caa452');
-  fillR(cx + w/2 - 5, cy - h/2 - 8, 12, 3, 1, '#caa452');
-  // Arch bar
-  fillR(cx - w/2, cy - h/2, w, h, 4, '#5a4030');
-  // Wood grain
-  ctx.fillStyle = 'rgba(255,255,255,0.06)';
-  ctx.fillRect(cx - w/2 + 4, cy - h/2 + 2, w - 8, 1.5);
-  // Plaque
-  fillR(cx - 60, cy - 8, 120, 16, 2, '#1a1a1a');
-  ctx.strokeStyle = '#caa452';
-  ctx.lineWidth = 1;
-  roundRect(cx - 60, cy - 8, 120, 16, 2);
-  ctx.stroke();
-  // Text
-  ctx.fillStyle = '#ffd86b';
-  ctx.font = '700 10px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('ACLC COLLEGE OF BUKIDNON', cx, cy);
-  // Star accents
-  ctx.fillStyle = '#ffd86b';
-  ctx.font = '8px serif';
-  ctx.fillText('✦', cx - 70, cy);
-  ctx.fillText('✦', cx + 70, cy);
-}
-
-// Welcome mat
-function drawMat(cx, cy, w = 60, h = 12) {
-  fillR(cx - w/2, cy - h/2, w, h, 2, '#6a3a3a');
-  // Border
-  ctx.strokeStyle = 'rgba(255, 216, 107, 0.5)';
-  ctx.lineWidth = 1;
-  roundRect(cx - w/2 + 2, cy - h/2 + 2, w - 4, h - 4, 1);
-  ctx.stroke();
-  // Text
-  ctx.fillStyle = 'rgba(255, 216, 107, 0.85)';
-  ctx.font = '700 7px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('WELCOME', cx, cy);
-}
-
-// Server rack (computer lab corner)
-function drawServerRack(cx, cy, w = 16, h = 26) {
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
-  roundRect(cx - w/2 + 1, cy - h/2 + 2, w, h, 1); ctx.fill();
-  fillR(cx - w/2, cy - h/2, w, h, 1, '#1a1d24');
-  // Rack units (LED strips)
-  for (let i = 0; i < 6; i++) {
-    const yy = cy - h/2 + 3 + i * 3.5;
-    fillR(cx - w/2 + 2, yy, w - 4, 2, 0.5, '#2a2d34');
-    // LEDs
-    ctx.fillStyle = i % 2 === 0 ? '#5ec5d6' : '#5aff8a';
-    ctx.fillRect(cx - w/2 + 3, yy + 0.5, 1, 1);
-    ctx.fillStyle = '#ffd86b';
-    ctx.fillRect(cx - w/2 + 5, yy + 0.5, 1, 1);
-  }
-}
-
-// Lighten/darken helper
-function shade(hex, amt) {
-  const c = hex.replace('#', '');
-  const r = parseInt(c.substr(0, 2), 16);
-  const g = parseInt(c.substr(2, 2), 16);
-  const b = parseInt(c.substr(4, 2), 16);
-  const adj = (v) => Math.max(0, Math.min(255, Math.round(v + 255 * amt)));
-  return `rgb(${adj(r)}, ${adj(g)}, ${adj(b)})`;
-}
-
-function drawDecorations() {
-  // -------- Classroom (40, 40, 280, 200) — Ruvie at (180, 130) --------
-  drawWhiteboard(180, 60, 200, 14);
-  drawDesk(180, 95, 38, 16, 'top');           // teacher's desk
-  drawDesk(80, 175, 22, 14);
-  drawDesk(140, 175, 22, 14);
-  drawDesk(220, 175, 22, 14);
-  drawDesk(280, 175, 22, 14);
-  drawDesk(80, 215, 22, 14);
-  drawDesk(140, 215, 22, 14);
-  drawDesk(220, 215, 22, 14);
-  drawDesk(280, 215, 22, 14);
-
-  // -------- Computer Lab (640, 40, 280, 200) — Glaizo at (780, 130) --------
-  drawComputer(680, 65);
-  drawComputer(720, 65);
-  drawComputer(840, 65);
-  drawComputer(880, 65);
-  drawComputer(680, 215);
-  drawComputer(720, 215);
-  drawComputer(840, 215);
-  drawComputer(880, 215);
-  drawServerRack(660, 130);
-  drawServerRack(900, 130);
-
-  // -------- Canteen (40, 300, 280, 180) — Tresha at (180, 390) --------
-  drawCounter(95, 322, 90, 18);
-  drawCounter(225, 322, 90, 18);
-  drawCanteenTable(85, 415, 12);
-  drawCanteenTable(85, 460, 12);
-  drawCanteenTable(280, 415, 12);
-  drawCanteenTable(280, 460, 12);
-
-  // -------- Rest Area (640, 300, 280, 180) — Den at (780, 390) --------
-  drawSofa(700, 335, 50, 18, '#6a4a8a');
-  drawSofa(870, 335, 50, 18, '#6a4a8a');
-  drawSofa(700, 450, 50, 18, '#6a4a8a');
-  drawSofa(870, 450, 50, 18, '#6a4a8a');
-  drawCoffeeTable(700, 395, 28, 14);
-  drawCoffeeTable(870, 395, 28, 14);
-  drawPlant(660, 470);
-  drawPlant(905, 470);
-  drawPlant(660, 320);
-  drawPlant(905, 320);
-
-  // -------- Hallway (360, 260, 240, 240) — Clifford at (480, 380), Eron at (480, 290) --------
-  drawLockerBank(370, 320, 50, 16, 4);
-  drawLockerBank(370, 345, 50, 16, 4);
-  drawLockerBank(370, 430, 50, 16, 4);
-  drawLockerBank(370, 455, 50, 16, 4);
-  drawLockerBank(540, 320, 50, 16, 4);
-  drawLockerBank(540, 345, 50, 16, 4);
-  drawLockerBank(540, 430, 50, 16, 4);
-  drawLockerBank(540, 455, 50, 16, 4);
-  drawNoticeBoard(395, 395);
-  drawNoticeBoard(565, 395);
-  drawBench(480, 480, 60, 10);
-
-  // -------- Graduation Stage (360, 40, 240, 200) — Eron at (480, 290) (in hallway) --------
-  drawStage(480, 95, 180, 70);
-  // Audience chairs (rows of 5)
-  for (let row = 0; row < 3; row++) {
-    const ry = 165 + row * 18;
-    for (let col = 0; col < 5; col++) {
-      const cx = 420 + col * 30;
-      drawAudienceChair(cx, ry);
-    }
-  }
-
-  // -------- Entrance (40, 540, 880, 80) — John at (140, 580) --------
-  drawArch(560, 575, 150, 24);
-  drawMat(560, 605, 60, 12);
-  drawPlant(80, 565);
-  drawPlant(80, 605);
-  drawPlant(280, 605);
-  drawPlant(660, 605);
-  drawPlant(880, 565);
-  drawPlant(880, 605);
-}
-
-function drawBarrier() {
-  if (!barrierLocked) return;
-  const t = performance.now() * 0.003;
+function drawEnemy(e) {
+  const cx = e.x, cy = e.y;
+  const hw = e.w / 2, hh = e.h / 2;
   ctx.save();
-  ctx.strokeStyle = '#caa452';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([10, 8]);
-  ctx.lineDashOffset = -t * 6;
+
+  // charging telegraph for lasers (warning line down to player area)
+  if (e.charging) {
+    const t = e.charge / WEAPONS.laser.charge;
+    ctx.globalAlpha = 0.15 + t * 0.35;
+    ctx.fillStyle = e.color;
+    ctx.fillRect(cx - 2, cy + hh, 4, H - (cy + hh));
+    ctx.globalAlpha = 1;
+  }
+
+  // glow
+  ctx.shadowColor = e.color; ctx.shadowBlur = e.flash > 0 ? 24 : (e.mode === 'dive' ? 16 : 9);
+  const topCol = e.flash > 0 ? '#ffffff' : e.color;
+  const botCol = shade(e.color, -0.4);
+
+  // Downward-pointing ship body (nose at bottom)
+  const g = ctx.createLinearGradient(0, cy - hh, 0, cy + hh);
+  g.addColorStop(0, botCol);
+  g.addColorStop(1, topCol);
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.moveTo(BARRIER.x1, BARRIER.y);
-  ctx.lineTo(BARRIER.x2, BARRIER.y);
+  ctx.moveTo(cx, cy + hh);              // nose (pointing down)
+  ctx.lineTo(cx + hw, cy - hh + 8);     // right shoulder
+  ctx.lineTo(cx + hw - 14, cy - hh);    // right back
+  ctx.lineTo(cx - hw + 14, cy - hh);    // left back
+  ctx.lineTo(cx - hw, cy - hh + 8);     // left shoulder
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // wing accents
+  ctx.fillStyle = shade(e.color, -0.55);
+  ctx.beginPath();
+  ctx.moveTo(cx - hw, cy - hh + 8); ctx.lineTo(cx - hw - 8, cy - 2); ctx.lineTo(cx - hw + 10, cy + 2); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx + hw, cy - hh + 8); ctx.lineTo(cx + hw + 8, cy - 2); ctx.lineTo(cx + hw - 10, cy + 2); ctx.closePath(); ctx.fill();
+
+  // outline
+  ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + hh);
+  ctx.lineTo(cx + hw, cy - hh + 8);
+  ctx.lineTo(cx + hw - 14, cy - hh);
+  ctx.lineTo(cx - hw + 14, cy - hh);
+  ctx.lineTo(cx - hw, cy - hh + 8);
+  ctx.closePath();
   ctx.stroke();
+
   ctx.restore();
 
-  ctx.fillStyle = 'rgba(202,164,82,0.85)';
-  ctx.font = '11px Inter, sans-serif';
-  ctx.textAlign = 'center';
-  const got = memories.filter(m => m.collected).length;
-  ctx.fillText(`✦ LOCKED — ${got}/${memories.length} memories ✦`,
-    (BARRIER.x1 + BARRIER.x2) / 2, BARRIER.y + 16);
-}
+  // code label
+  ctx.fillStyle = '#0c0f17'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 13px Inter, sans-serif';
+  ctx.fillText(e.code, cx, cy - 9);
+  // title
+  ctx.font = '500 9px Inter, sans-serif';
+  ctx.fillStyle = 'rgba(12,15,23,0.8)';
+  ctx.fillText(fitText(e.title, e.w - 28), cx, cy + 2);
 
-function drawMemories() {
-  const t = performance.now() * 0.003;
-  for (const m of memories) {
-    ctx.save();
-    if (m.collected) {
-      ctx.globalAlpha = 0.3;
-      ctx.fillStyle = m.color;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 5, 0, Math.PI * 2);
-      ctx.fill();
-      // soft ring
-      ctx.globalAlpha = 0.15;
-      ctx.strokeStyle = m.color;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 12, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      const pulse = 1 + Math.sin(t + m.x * 0.01) * 0.18;
-      const grad = ctx.createRadialGradient(m.x, m.y, 2, m.x, m.y, 32);
-      grad.addColorStop(0, m.color);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = 0.6;
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 32, 0, Math.PI * 2);
-      ctx.fill();
+  // weapon badge (tiny icon hint)
+  const wIcon = { pellet: '•', shotgun: '⋔', laser: '↯', bigarea: '◉' }[e.weapon];
+  ctx.font = '700 9px Inter, sans-serif';
+  ctx.fillStyle = 'rgba(12,15,23,0.7)';
+  ctx.fillText(wIcon, cx, cy + 12);
 
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = m.color;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 11 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#1a1408';
-      ctx.font = '700 13px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(m.name[0], m.x, m.y + 1);
+  // hp pips
+  if (e.maxHp > 1) {
+    const pw = 7, gap = 3, totalW = e.maxHp * pw + (e.maxHp - 1) * gap;
+    let px = cx - totalW / 2;
+    for (let i = 0; i < e.maxHp; i++) {
+      ctx.fillStyle = i < e.hp ? 'rgba(12,15,23,0.85)' : 'rgba(12,15,23,0.25)';
+      ctx.fillRect(px, cy - hh + 3, pw, 3);
+      px += pw + gap;
     }
-    ctx.restore();
   }
+  e.flash = Math.max(0, e.flash - 0.016);
 }
 
 function drawPlayer() {
-  const bob = Math.sin(player.facing) * 1.5;
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  const { x, y, w, h } = player;
+  // engine glow
+  ctx.save();
+  ctx.shadowColor = '#ffd86b'; ctx.shadowBlur = 16;
+  ctx.fillStyle = '#ffd86b';
   ctx.beginPath();
-  ctx.ellipse(player.x, player.y + player.r + 2, player.r * 0.9, 3, 0, 0, Math.PI * 2);
+  ctx.moveTo(x, y - h / 2);
+  ctx.lineTo(x + w / 2, y + h / 2);
+  ctx.lineTo(x, y + h / 4);
+  ctx.lineTo(x - w / 2, y + h / 2);
+  ctx.closePath();
   ctx.fill();
+  ctx.restore();
+  // cockpit
+  ctx.fillStyle = '#0c0f17';
+  ctx.beginPath(); ctx.arc(x, y - 2, 4, 0, Math.PI * 2); ctx.fill();
+  // thruster flame
+  const f = 4 + Math.random() * 5;
+  ctx.fillStyle = 'rgba(255,154,90,0.85)';
+  ctx.beginPath();
+  ctx.moveTo(x - 4, y + h / 2);
+  ctx.lineTo(x, y + h / 2 + f);
+  ctx.lineTo(x + 4, y + h / 2);
+  ctx.closePath(); ctx.fill();
+}
 
-  ctx.fillStyle = player.color;
-  ctx.beginPath();
-  ctx.arc(player.x, player.y + bob, player.r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#7a5a18';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+function drawBullets() {
+  ctx.fillStyle = '#ffe892';
+  ctx.shadowColor = '#ffd86b'; ctx.shadowBlur = 8;
+  for (const b of bullets) { roundRect(b.x - 2, b.y - 8, 4, 12, 2); ctx.fill(); }
+  ctx.shadowBlur = 0;
+}
 
-  ctx.fillStyle = '#3a2a08';
-  ctx.beginPath();
-  ctx.arc(player.x - 3, player.y - 2 + bob, 1.6, 0, Math.PI * 2);
-  ctx.arc(player.x + 3, player.y - 2 + bob, 1.6, 0, Math.PI * 2);
-  ctx.fill();
+function drawHazards() {
+  for (const hz of hazards) {
+    if (hz.kind === 'area') {
+      // expanding area blast
+      ctx.save();
+      const grad = ctx.createRadialGradient(hz.x, hz.y, 2, hz.x, hz.y, hz.r);
+      grad.addColorStop(0, 'rgba(255,84,112,0.55)');
+      grad.addColorStop(0.7, 'rgba(255,84,112,0.25)');
+      grad.addColorStop(1, 'rgba(255,84,112,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,84,112,0.8)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    } else if (hz.kind === 'shot') {
+      // shotgun pellet
+      ctx.save();
+      ctx.shadowColor = hz.color; ctx.shadowBlur = 8;
+      ctx.fillStyle = hz.color;
+      ctx.beginPath(); ctx.arc(hz.x, hz.y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else {
+      // labeled pellet (gen-ed quizzes/exams)
+      ctx.save();
+      ctx.shadowColor = '#ff5470'; ctx.shadowBlur = 9;
+      ctx.font = '700 10px Inter, sans-serif';
+      const bw = ctx.measureText(hz.label || 'QUIZ').width + 14;
+      ctx.fillStyle = 'rgba(255,84,112,0.92)';
+      roundRect(hz.x - bw / 2, hz.y - 9, bw, 18, 5); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.fillText(hz.label || 'QUIZ', hz.x, hz.y);
+    }
+  }
+}
+
+function drawBeams() {
+  for (const bm of beams) {
+    const flick = 0.6 + Math.random() * 0.4;
+    ctx.save();
+    ctx.globalAlpha = flick;
+    const grad = ctx.createLinearGradient(bm.x - bm.w, 0, bm.x + bm.w, 0);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.5, bm.color);
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(bm.x - bm.w, bm.top, bm.w * 2, H - bm.top);
+    // hot core
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = flick * 0.9;
+    ctx.fillRect(bm.x - 2, bm.top, 4, H - bm.top);
+    ctx.restore();
+  }
+}
+
+function drawEffects() {
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of floats) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
+    ctx.fillStyle = f.color;
+    ctx.font = '800 16px Inter, sans-serif';
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function shade(hex, amt) {
+  const c = hex.replace('#', '');
+  const r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+  const adj = v => Math.max(0, Math.min(255, Math.round(v + 255 * amt)));
+  return `rgb(${adj(r)},${adj(g)},${adj(b)})`;
 }
 
 function render() {
   drawBackground();
-  drawRooms();
-  drawDecorations();
-  drawRoomLabels();
-  drawBarrier();
-  drawMemories();
-  drawPlayer();
-}
-
-function drawRoomLabels() {
-  // Discrete labels in corners so they don't overlap with furniture
-  const labels = [
-    { name: 'Classroom',        x: 50,  y: 50 },
-    { name: 'Graduation Stage', x: 370, y: 50 },
-    { name: 'Computer Lab',     x: 650, y: 50 },
-    { name: 'Canteen',          x: 50,  y: 310 },
-    { name: 'Hallway',          x: 370, y: 270 },
-    { name: 'Rest Area',        x: 650, y: 310 },
-    { name: 'Entrance',         x: 50,  y: 550 },
-  ];
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  ctx.font = '600 10px Inter, sans-serif';
-  for (const l of labels) {
-    // Subtle backdrop
-    const w = ctx.measureText(l.name.toUpperCase()).width + 10;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    roundRect(l.x, l.y, w, 14, 3);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 216, 107, 0.7)';
-    ctx.fillText(l.name.toUpperCase(), l.x + 5, l.y + 3);
+  if (state === STATE.PLAY || state === STATE.TRANSITION || state === STATE.RETRY) {
+    for (const e of enemies) if (e.alive) drawEnemy(e);
+    drawHazards();
+    drawBeams();
+    drawBullets();
+    drawPlayer();
+    drawEffects();
   }
 }
 
-// -------------------- Buttons --------------------
-document.getElementById('start-btn').addEventListener('click', startGame);
-document.getElementById('ending-continue').addEventListener('click', showCredits);
-document.getElementById('replay-btn').addEventListener('click', resetGame);
+// ==================== SETTINGS / CRUD ====================
+const semesterListEl = document.getElementById('semester-list');
 
-// -------------------- Boot --------------------
-buildPips();
+function openSettings() {
+  hide(titleScreen);
+  show(settingsScreen);
+  state = STATE.SETTINGS;
+  renderSettings();
+}
+function closeSettings() {
+  saveSemesters();
+  hide(settingsScreen);
+  show(titleScreen);
+  state = STATE.TITLE;
+  // rebuild level 0 so any preview/HUD reflects edits
+  buildLevel(0);
+  updateHUD();
+}
+
+function renderSettings() {
+  semesterListEl.innerHTML = '';
+  if (!SEMESTERS.length) {
+    const p = document.createElement('div');
+    p.className = 'sem-empty';
+    p.textContent = 'No semesters yet. Add one to get started.';
+    semesterListEl.appendChild(p);
+    return;
+  }
+  SEMESTERS.forEach((sem, si) => {
+    const block = document.createElement('div');
+    block.className = 'sem-block';
+
+    // Header bar
+    const bar = document.createElement('div');
+    bar.className = 'sem-bar';
+    const nameInput = document.createElement('input');
+    nameInput.className = 'sem-name-input';
+    nameInput.value = sem.name;
+    nameInput.addEventListener('input', () => { sem.name = nameInput.value; saveSemesters(); });
+    const count = document.createElement('span');
+    count.className = 'sem-count';
+    count.textContent = `${sem.subjects.length} subject${sem.subjects.length === 1 ? '' : 's'}`;
+    const delSemBtn = document.createElement('button');
+    delSemBtn.className = 'icon-btn danger';
+    delSemBtn.title = 'Delete this semester';
+    delSemBtn.textContent = '🗑';
+    delSemBtn.addEventListener('click', () => {
+      if (confirm(`Delete "${sem.name}" and all its subjects?`)) {
+        SEMESTERS.splice(si, 1);
+        saveSemesters();
+        renderSettings();
+      }
+    });
+    bar.appendChild(nameInput);
+    bar.appendChild(count);
+    bar.appendChild(delSemBtn);
+    block.appendChild(bar);
+
+    // Subject table
+    const table = document.createElement('div');
+    table.className = 'subj-table';
+    const header = document.createElement('div');
+    header.className = 'subj-row header';
+    header.innerHTML = '<div>Code</div><div>Title</div><div>Category</div><div>Hits</div><div></div>';
+    table.appendChild(header);
+
+    if (!sem.subjects.length) {
+      const empty = document.createElement('div');
+      empty.className = 'sem-empty';
+      empty.textContent = 'No subjects. Add one below.';
+      table.appendChild(empty);
+    }
+
+    sem.subjects.forEach((subj, qi) => {
+      table.appendChild(buildSubjectRow(sem, subj, qi, count));
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-subj';
+    addBtn.textContent = '+ Add subject';
+    addBtn.addEventListener('click', () => {
+      sem.subjects.push({ code: 'NEW 0000', title: 'New Subject', cat: 'general', hits: 1 });
+      saveSemesters();
+      renderSettings();
+    });
+    table.appendChild(addBtn);
+
+    block.appendChild(table);
+    semesterListEl.appendChild(block);
+  });
+}
+
+function buildSubjectRow(sem, subj, qi, countEl) {
+  const row = document.createElement('div');
+  row.className = 'subj-row';
+
+  // Code
+  const codeIn = document.createElement('input');
+  codeIn.className = 'txt';
+  codeIn.value = subj.code;
+  codeIn.addEventListener('input', () => { subj.code = codeIn.value; saveSemesters(); });
+
+  // Title
+  const titleIn = document.createElement('input');
+  titleIn.className = 'txt';
+  titleIn.value = subj.title;
+  titleIn.addEventListener('input', () => { subj.title = titleIn.value; saveSemesters(); });
+
+  // Category
+  const catSel = document.createElement('select');
+  ['general', 'core', 'elective'].forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = CAT_LABEL[c];
+    if (subjCat(subj) === c) opt.selected = true;
+    catSel.appendChild(opt);
+  });
+  catSel.style.borderLeft = `4px solid ${CAT_COLOR[subjCat(subj)]}`;
+  catSel.addEventListener('change', () => {
+    subj.cat = catSel.value;
+    catSel.style.borderLeft = `4px solid ${CAT_COLOR[subj.cat]}`;
+    saveSemesters();
+  });
+
+  // Hits stepper
+  const hitsWrap = document.createElement('div');
+  hitsWrap.className = 'hits-stepper';
+  const minus = document.createElement('button'); minus.textContent = '−';
+  const val = document.createElement('span'); val.className = 'hits-val'; val.textContent = subjHits(subj);
+  const plus = document.createElement('button'); plus.textContent = '+';
+  minus.addEventListener('click', () => {
+    subj.hits = Math.max(1, subjHits(subj) - 1);
+    val.textContent = subj.hits; saveSemesters();
+  });
+  plus.addEventListener('click', () => {
+    subj.hits = Math.min(9, subjHits(subj) + 1);
+    val.textContent = subj.hits; saveSemesters();
+  });
+  hitsWrap.appendChild(minus); hitsWrap.appendChild(val); hitsWrap.appendChild(plus);
+
+  // Delete subject
+  const delBtn = document.createElement('button');
+  delBtn.className = 'icon-btn danger';
+  delBtn.title = 'Remove subject';
+  delBtn.textContent = '×';
+  delBtn.addEventListener('click', () => {
+    sem.subjects.splice(qi, 1);
+    saveSemesters();
+    renderSettings();
+  });
+
+  row.appendChild(codeIn);
+  row.appendChild(titleIn);
+  row.appendChild(catSel);
+  row.appendChild(hitsWrap);
+  row.appendChild(delBtn);
+  return row;
+}
+
+// ==================== BUTTONS ====================
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('settings-btn').addEventListener('click', openSettings);
+document.getElementById('settings-back').addEventListener('click', closeSettings);
+document.getElementById('settings-reset').addEventListener('click', () => {
+  if (confirm('Reset all semesters and subjects to the original curriculum? This will discard your edits.')) {
+    resetSemestersToDefault();
+    renderSettings();
+  }
+});
+document.getElementById('settings-add-sem').addEventListener('click', () => {
+  SEMESTERS.push({ name: `New Semester ${SEMESTERS.length + 1}`, subjects: [] });
+  saveSemesters();
+  renderSettings();
+  semesterListEl.scrollTop = semesterListEl.scrollHeight;
+});
+document.getElementById('retry-btn').addEventListener('click', retrySemester);
+document.getElementById('ending-continue').addEventListener('click', showCredits);
+document.getElementById('replay-btn').addEventListener('click', resetToTitle);
+
+// ==================== CREDITS BUILD ====================
+function buildCredits() {
+  const tr = document.getElementById('team-row');
+  TEAM.forEach(n => {
+    const c = document.createElement('div'); c.className = 'team-chip'; c.textContent = n; tr.appendChild(c);
+  });
+  const ig = document.getElementById('instructor-grid');
+  INSTRUCTORS.forEach(name => {
+    const card = document.createElement('div'); card.className = 'gcard';
+    card.innerHTML = `<div class="gn">${name}</div>`;
+    ig.appendChild(card);
+  });
+}
+
+// ==================== BOOT ====================
+loadSemesters();
+initStars();
 buildCredits();
+buildLevel(0);
 updateHUD();
 
 let last = performance.now();
